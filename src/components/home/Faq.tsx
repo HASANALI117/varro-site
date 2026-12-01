@@ -9,7 +9,7 @@ export default function Faq() {
         Questions
       </p>
       <h2 data-reveal>FAQ</h2>
-      <div className={styles.faq}>
+      <div className={styles.faq} data-reveal="group">
         {FAQ.map(([question, answer]) => (
           <details key={question}>
             <summary>{question}</summary>

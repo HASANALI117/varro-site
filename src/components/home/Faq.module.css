@@ -1,5 +1,8 @@
 .faq {
   max-width: 800px;
+
+  /* lets an answer's height animate to and from "auto", in browsers that can */
+  interpolate-size: allow-keywords;
 }
 
 .faq details {
@@ -8,12 +11,48 @@
 }
 
 .faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
   cursor: pointer;
   font-weight: 700;
   font-size: 1.05rem;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* a plus that turns into a cross */
+.faq summary::after {
+  content: '+';
+  flex: none;
+  color: var(--pink);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: rotate 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.faq details[open] summary::after {
+  rotate: 45deg;
 }
 
 .faq details p {
   margin: 12px 0 0;
   color: var(--lavender);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s cubic-bezier(0.2, 0, 0, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+
+  .faq details[open]::details-content {
+    block-size: auto;
+  }
 }
