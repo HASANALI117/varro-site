@@ -1,0 +1,57 @@
+/* Ticker: two rows drifting in opposite directions, nudged further by scrolling */
+
+.ticker {
+  --p: 0.5;
+  overflow: clip;
+  padding: 10vh 0 2vh;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ticker-row {
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  transform: translateX(calc(var(--p) * -16vw));
+}
+
+.ticker-alt {
+  margin-top: 0.12em;
+  font-size: clamp(2.2rem, 5.4vw, 5rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--lavender);
+  transform: translateX(calc(var(--p) * 16vw - 16vw));
+}
+
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  padding-right: 0.4em; /* same as the gap, so the second copy lines up for a seamless loop */
+}
+
+/* The folded V from the logo, as a separator (same shape as .ui-v in AppMockup) */
+.ticker i {
+  flex: none;
+  width: 0.42em;
+  aspect-ratio: 770 / 670;
+  background: linear-gradient(#4061cc, #df40bc 45%, #ff609e 75%, #ffb347);
+  clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 56%, 50% 100%, 0 56%);
+}
+
+:global(.motion) .ticker-track {
+  animation: marquee 48s linear infinite;
+}
+
+:global(.motion) .ticker-alt .ticker-track {
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
