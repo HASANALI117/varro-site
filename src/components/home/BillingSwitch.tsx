@@ -21,12 +21,7 @@ export default function BillingSwitch() {
     <>
       <div className={styles.billing} data-reveal role="group" aria-label="Billing period">
         {BILLINGS.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={billing === id}
-            onClick={() => setBilling(id)}
-          >
+          <button key={id} type="button" aria-pressed={billing === id} onClick={() => setBilling(id)}>
             {label}
           </button>
         ))}
