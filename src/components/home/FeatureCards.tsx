@@ -4,7 +4,7 @@ import { FEATURES } from '@/data/features';
 
 import styles from './FeatureCards.module.css';
 
-/** Feature cards: each one slides up and stacks over the last. */
+/** Feature cards: each one slides up and stacks over the last, which steps back and dims. */
 export default function FeatureCards() {
   return (
     <section id="features" className={styles.cards} aria-labelledby="featuresTitle">
@@ -17,7 +17,13 @@ export default function FeatureCards() {
         </h2>
       </div>
       {FEATURES.map((f, n) => (
-        <article key={f.title} className={styles.card} data-scene style={{ '--n': n } as React.CSSProperties}>
+        <article
+          key={f.title}
+          className={styles.card}
+          data-scene
+          data-stack
+          style={{ '--n': n } as React.CSSProperties}
+        >
           {/* object-fit: cover in a card up to 1200px wide and min(74vh, 720px) tall; 16:9 photos */}
           <Image
             className={styles['card-photo']}
