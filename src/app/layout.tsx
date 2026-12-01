@@ -28,10 +28,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#0c0d1b' };
 
 // Same switch as the old head script: animation unless reduced motion; the load intro only on the home page,
-// not on a section link. A home section link jumps to its section on load, instantly, instead of scrolling past
-// the hero; not if the reader has already scrolled.
-const MOTION = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion');if(!location.hash&&location.pathname==='/')document.documentElement.classList.add('intro')}
-addEventListener('load',function(){var t=location.pathname==='/'&&scrollY===0&&location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView({behavior:'instant'})},{once:true});`;
+// not on a section link. A home section link jumps to its section once the page has loaded and its sections
+// have their final heights; not if the reader has started moving the page themselves. Smooth scrolling is
+// only switched on after that (.ready): earlier, the browser would start sliding towards the section while the
+// page is still loading, past the hero, and the jump could not tell that slide from the reader scrolling.
+const MOTION = `var d=document.documentElement,moved=false;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');if(!location.hash&&location.pathname==='/')d.classList.add('intro')}
+['wheel','touchstart','keydown','pointerdown'].forEach(function(e){addEventListener(e,function(){moved=true},{once:true,passive:true,capture:true})});
+addEventListener('load',function(){var t=location.pathname==='/'&&!moved&&location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView({behavior:'instant'});d.classList.add('ready')},{once:true});`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
