@@ -24,7 +24,7 @@ export default function Manifesto() {
     );
 
   return (
-    <section id="about" className={styles.manifesto} data-scene aria-label="Why Varro">
+    <section id="about" className={styles.manifesto} data-scene="pass" aria-label="Why Varro">
       <p className="eyebrow">Why Varro</p>
       <p className={styles['manifesto-text']}>
         {words(BEFORE)} <em>{words(EM)}</em>
