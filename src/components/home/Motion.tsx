@@ -15,15 +15,18 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  * Gives each scene its scroll progress, toggles a few classes, and runs the one-shot reveals.
  * A scene asks for what it needs in the markup:
  *
- *   data-scene          --p, 0..1 while it is pinned: from its top reaching the top of the screen to its bottom
- *                       reaching the bottom. A scene shorter than the screen gets its whole pass instead.
- *   data-scene="pass"   --p over its whole pass: from entering at the bottom of the screen to leaving at the top
+ *   data-scene          --p, 0..1. A scene taller than the screen is taken to be pinned (a sticky stage inside):
+ *                       from its top reaching the top of the screen to its bottom reaching the bottom.
+ *                       A shorter one gets its whole pass instead.
+ *   data-scene="pass"   --p over its whole pass, whatever its height: from entering at the bottom of the screen
+ *                       to leaving at the top
  *   data-stack          --q, 0..1: how much of it the next scene (its next sibling) has slid over
  *   data-tilt           --tx and --ty, -1..1: where the mouse is on the screen, while the scene is on it
  *   data-on="0.55"      the class .on from that progress onwards
  *
  * Every one of these glides (see GLIDE), and a scene has the class .live while it is on screen.
- * one scroll listener and requestAnimationFrame, no animation library. CSS does the moving.
+ * no animation library. Scroll, resize and mouse listeners feed one requestAnimationFrame loop that
+ * runs only while something is still gliding; CSS does the moving.
  */
 export default function Motion() {
   const pathname = usePathname(); // rescan the page's scenes and reveals on every route
@@ -41,6 +44,7 @@ export default function Motion() {
     }));
     const tilted = scenes.filter((s) => s.el.dataset.tilt !== undefined);
     const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const heroAt = scenes.findIndex((s) => s.el === hero);
     const nav = document.querySelector<HTMLElement>('[data-nav]');
     const mouse = { x: 0, y: 0 };
     let lastY = window.scrollY;
@@ -49,19 +53,21 @@ export default function Motion() {
 
     const frame = (now: number) => {
       raf = 0;
-      const vh = window.innerHeight;
       // share of the gap closed this frame; the same glide at any frame rate
       const dt = then ? Math.min(0.05, (now - then) / 1000) : 1 / 60;
       const step = GLIDE > 0 ? 1 - Math.exp(-dt / GLIDE) : 1;
       let gliding = false;
       const approach = (from: number, to: number, jump: boolean) => {
         const gap = to - from;
-        if (jump || Math.abs(gap) < 0.0005) return to;
+        // also when the target is not a number (a screen of no height): stay put instead of gliding for ever
+        if (jump || !(Math.abs(gap) >= 0.0005)) return Number.isFinite(to) ? to : from;
         gliding = true;
         return from + gap * step;
       };
 
-      // read every rect first, then write, so styles are not flushed between reads
+      // read everything first, then write, so styles are not flushed between reads
+      const vh = window.innerHeight;
+      const y = window.scrollY;
       const boxes = scenes.map((s) => s.el.getBoundingClientRect());
       scenes.forEach((s, i) => {
         const { el } = s;
@@ -102,10 +108,10 @@ export default function Motion() {
           if (ty !== s.ty) el.style.setProperty('--ty', (s.ty = ty).toFixed(3));
         }
       });
-      const y = window.scrollY;
       // only when the page has moved: glide frames run without scrolling and must not bring the header back
       if (y !== lastY) nav?.classList.toggle('nav-hide', y > lastY && y > 80);
-      nav?.classList.toggle('nav-solid', !hero || y > hero.offsetHeight - vh); // no hero: solid on every other page
+      // solid once the hero has gone by; no hero: solid on every other page
+      nav?.classList.toggle('nav-solid', heroAt < 0 || y > boxes[heroAt].height - vh);
       lastY = y;
 
       then = gliding ? now : 0;
@@ -138,8 +144,15 @@ export default function Motion() {
       },
       { rootMargin: '0px 0px -8% 0px' },
     );
-    const reveals = document.querySelectorAll('[data-reveal]');
-    reveals.forEach((el) => io.observe(el));
+    const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+    const screen = window.innerHeight;
+    reveals.forEach((el) => {
+      const box = el.getBoundingClientRect();
+      // Already on screen (a section link, a reload): the reader is looking at it as the server painted it.
+      // Hiding it now only to fade it back in would be a flash, so it is no longer a reveal.
+      if (box.bottom > 0 && box.top < screen) el.removeAttribute('data-reveal');
+      else io.observe(el);
+    });
     if (reveals.length) root.classList.add('reveal-ready'); // nothing to reveal on other pages
 
     return () => {

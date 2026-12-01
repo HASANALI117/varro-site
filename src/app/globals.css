@@ -182,18 +182,19 @@ main > .bleed {
 
 .reveal-ready [data-reveal='group'].in > * {
   animation: reveal-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--wait, 0) * 90ms); /* after whatever is revealed before the group */
 }
 
 .reveal-ready [data-reveal='group'].in > :nth-child(2) {
-  animation-delay: 90ms;
+  animation-delay: calc(var(--wait, 0) * 90ms + 90ms);
 }
 
 .reveal-ready [data-reveal='group'].in > :nth-child(3) {
-  animation-delay: 180ms;
+  animation-delay: calc(var(--wait, 0) * 90ms + 180ms);
 }
 
 .reveal-ready [data-reveal='group'].in > :nth-child(n + 4) {
-  animation-delay: 270ms;
+  animation-delay: calc(var(--wait, 0) * 90ms + 270ms);
 }
 
 @keyframes reveal-up {
