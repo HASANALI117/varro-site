@@ -1,0 +1,104 @@
+/* Nav: floats over the hero, hides while scrolling down (Motion), solid past the hero */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 16px max(24px, calc((100% - 1200px) / 2));
+  background: linear-gradient(rgba(12, 13, 27, 0.75), rgba(12, 13, 27, 0));
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s;
+}
+
+.nav:global(.nav-solid) {
+  background-color: rgba(12, 13, 27, 0.94);
+}
+
+.nav:global(.nav-hide):not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+}
+
+.nav-links a {
+  color: var(--lavender);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.nav-links a:hover {
+  color: #fff;
+}
+
+.nav-account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* The signed-in name, and the Sign in link */
+.nav-user {
+  color: var(--lavender);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Opening, on load (the rest of the intro is in the hero) */
+:global(.intro) .nav {
+  animation: rise 0.9s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Static page (reduced motion): Motion isn't there to switch the header, so it stays solid */
+:global(html:not(.motion)) .nav {
+  background-color: rgba(12, 13, 27, 0.94);
+}
+
+@media (max-width: 900px) {
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav {
+    gap: 12px;
+  }
+
+  .nav-account {
+    gap: 12px;
+  }
+
+  /* Room for the brand and the pill; signing in is also offered at checkout */
+  .nav-user {
+    display: none;
+  }
+}
