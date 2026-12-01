@@ -5,7 +5,11 @@ import { serverPlan } from '@/lib/subscriptions';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  return json(await serverPlan(db, (await params).id));
+  try {
+    return json(await serverPlan(db, (await params).id));
+  } catch {
+    return json({ error: 'Server error' }, 500);
+  }
 }
 
 export const OPTIONS = preflight;
