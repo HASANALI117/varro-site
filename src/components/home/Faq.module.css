@@ -26,12 +26,11 @@
 
 /* a plus that turns into a cross */
 .faq summary::after {
-  content: '+';
+  content: '+' / ''; /* decoration: not part of the question a screen reader reads out */
   flex: none;
   color: var(--pink);
   font-size: 1.4rem;
   line-height: 1;
-  transition: rotate 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .faq details[open] summary::after {
@@ -44,6 +43,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .faq summary::after {
+    transition: rotate 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+
   .faq details::details-content {
     block-size: 0;
     overflow: clip;
