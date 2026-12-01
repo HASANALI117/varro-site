@@ -1,0 +1,19 @@
+.faq {
+  max-width: 800px;
+}
+
+.faq details {
+  border-top: 1px solid var(--panel-2);
+  padding: 16px 0;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.faq details p {
+  margin: 12px 0 0;
+  color: var(--lavender);
+}

@@ -1,4 +1,5 @@
 ﻿import CityFinale from '@/components/home/CityFinale';
+import Faq from '@/components/home/Faq';
 import FeatureCards from '@/components/home/FeatureCards';
 import Hero from '@/components/home/Hero';
 import Library from '@/components/home/Library';
@@ -21,6 +22,7 @@ export default function Home() {
       <FeatureCards />
       <Plans />
       <CityFinale />
+      <Faq />
       <Motion />
     </main>
   );
