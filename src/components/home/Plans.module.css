@@ -19,6 +19,9 @@
     700 0.9rem var(--font-sans),
     sans-serif;
   cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .billing button[aria-pressed='true'] {
@@ -45,6 +48,16 @@
   background: var(--panel);
   border: 2px solid transparent;
   border-radius: 12px;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.25s;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plan:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 44px rgba(12, 13, 27, 0.55);
+  }
 }
 
 /* The Pass card gets the sunset */
@@ -80,6 +93,19 @@
   font-weight: 800;
   font-size: 2.6rem;
   line-height: 1;
+}
+
+/* a price that changes with the billing switch slides in */
+:global(.motion) .price,
+:global(.motion) .period {
+  animation: price-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes price-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
 }
 
 .period {

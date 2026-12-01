@@ -26,7 +26,7 @@ export default function BillingSwitch() {
           </button>
         ))}
       </div>
-      <div className={styles.plans} data-reveal>
+      <div className={styles.plans} data-reveal="group">
         {PRODUCTS.map((p) => (
           <PlanCard key={p.id} product={p} billing={billing} />
         ))}
@@ -74,8 +74,13 @@ function PlanCard({ product: p, billing }: { product: Product; billing: Billing 
         <h3>{p.name}</h3>
         {p.featured && <span className={styles.badge}>Best value</span>}
       </div>
-      <p className={styles.price}>{priceText}</p>
-      <p className={styles.period}>{periodText}</p>
+      {/* keyed by the text: a new price is a new element, which plays its arrival */}
+      <p key={priceText} className={styles.price}>
+        {priceText}
+      </p>
+      <p key={periodText} className={styles.period}>
+        {periodText}
+      </p>
       <ul>
         {p.features.map(([text, included]) => (
           <li key={text} className={included ? undefined : styles.off}>
