@@ -1,4 +1,5 @@
-﻿import Hero from '@/components/home/Hero';
+﻿import FeatureCards from '@/components/home/FeatureCards';
+import Hero from '@/components/home/Hero';
 import Library from '@/components/home/Library';
 import Manifesto from '@/components/home/Manifesto';
 import Motion from '@/components/home/Motion';
@@ -15,6 +16,7 @@ export default function Home() {
       <Manifesto />
       <Library />
       <Screens />
+      <FeatureCards />
       <Motion />
     </main>
   );
