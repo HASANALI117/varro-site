@@ -1,0 +1,319 @@
+/* Hero: "Through the V". A pinned scene: a tall section with a sticky 100vh stage inside.
+   <Motion /> writes its scroll progress as --p (0 at the start, 1 at the end).
+   Without .motion (reduced motion) it shows its final, static frame. */
+
+.hero {
+  --p: 0.9; /* static frame: the headline over the full scene, before the fade to ink */
+  position: relative;
+  height: 100vh;
+}
+
+:global(.motion) .hero {
+  --p: 0;
+  height: 320vh;
+}
+
+.hero-stage {
+  /* Sub-steps of the hero, each 0..1 */
+  --z: clamp(0, (var(--p) - 0.02) / 0.42, 1); /* fly through the V */
+  --w: clamp(0, (var(--p) - 0.3) / 0.18, 1); /* VARRO rises */
+  --k: clamp(0, (var(--p) - 0.48) / 0.18, 1); /* VARRO splits apart */
+  --c: clamp(0, (var(--p) - 0.8) / 0.1, 1); /* lead and buttons */
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+/* Dusk photo; the gradient shows until it loads */
+.dusk {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0c0d1b, #3d2a7c 40%, #ef5f95 60%, #ffb565 64%, #9a3f93 70%, #0c0d1b);
+}
+
+.dusk > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  /* The camera pushes in from higher up, so the photo's bottom edge
+     is covered again before the opening V reaches the bottom of the screen */
+  object-fit: cover;
+  transform: translateY(calc((1 - var(--z)) * -9vh)) scale(calc(1 + var(--z) * 0.15));
+  transform-origin: 50% 30%;
+}
+
+/* Darkens behind the headline, then to ink as the next section arrives */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 60% at 50% 55%, rgba(12, 13, 27, 0.7), rgba(12, 13, 27, 0) 72%),
+    linear-gradient(
+      rgba(12, 13, 27, 0.35),
+      rgba(12, 13, 27, 0) 30%,
+      rgba(12, 13, 27, 0) 70%,
+      rgba(12, 13, 27, 0.7)
+    );
+  opacity: calc(var(--k) * 0.9);
+}
+
+.hero-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: clamp(0, (var(--p) - 0.9) / 0.1, 1);
+}
+
+/* Ink cover with a V-shaped window, centred on the V's throat so scaling flies into it */
+.v-zoom,
+.v-window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.v-window {
+  transform: scale(calc(1 + 16 * var(--z) * var(--z) * var(--z)));
+  opacity: calc((1 - var(--z)) * 5);
+}
+
+.v-ink {
+  fill: var(--ink);
+  fill-opacity: 0.9;
+}
+
+.v-line {
+  fill: none;
+  stroke: url(#vLine);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: calc(1 - var(--z) * 6);
+}
+
+/* Giant wordmark: rises into the scene, then splits apart */
+.hero-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: min(36vw, 52vh);
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+  color: #fff;
+  pointer-events: none;
+}
+
+.hero-word span {
+  display: inline-block;
+  opacity: calc(var(--w) - var(--k));
+
+  /* outer letters fly sideways, the middle one past the camera */
+  transform: translate(calc(var(--i) * var(--k) * 26vw), calc((1 - var(--w)) * 45vh - var(--k) * 8vh))
+    scale(calc(1 + var(--k) * 0.35));
+}
+
+/* Headline lines slide up out of their own masks, one after another */
+.hero-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px 24px;
+  text-align: center;
+}
+
+.hero-copy h1 {
+  font-size: clamp(3.2rem, 9.5vw, 9rem);
+  line-height: 0.88;
+  text-shadow: 0 4px 40px rgba(12, 13, 27, 0.45);
+}
+
+.hero-copy :global(.line) {
+  --l: clamp(0, (var(--p) - 0.64 - var(--i) * 0.045) / 0.13, 1);
+}
+
+.hero-copy :global(.lead) {
+  max-width: 560px;
+  margin: 28px 0 32px;
+  color: #fff;
+  text-shadow: 0 1px 14px rgba(12, 13, 27, 0.9);
+  opacity: var(--c);
+  transform: translateY(calc((1 - var(--c)) * 24px));
+}
+
+.hero-copy :global(.actions) {
+  justify-content: center;
+  opacity: var(--c);
+  transform: translateY(calc((1 - var(--c)) * 24px));
+}
+
+/* Bottom bar of the opening frame */
+.hero-bar {
+  position: absolute;
+  left: max(24px, calc((100% - 1200px) / 2));
+  right: max(24px, calc((100% - 1200px) / 2));
+  bottom: 7vh;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  opacity: calc(1 - var(--p) * 10);
+  transform: translateY(calc(var(--p) * 160px));
+}
+
+.hero-bar p {
+  margin: 0;
+}
+
+.hero-bar-title strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.hero-bar-title span,
+.hero-bar-devices {
+  color: var(--lavender);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hero-bar-devices {
+  text-align: right;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 2vh;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  opacity: calc(1 - var(--p) * 10);
+}
+
+.scroll-cue::before {
+  content: '';
+  position: absolute;
+  inset: 4px 6px 10px;
+  border-right: 2px solid var(--lavender);
+  border-bottom: 2px solid var(--lavender);
+  transform: rotate(45deg);
+  animation: cue 1.8s ease-in-out infinite;
+}
+
+@keyframes cue {
+  50% {
+    transform: translateY(5px) rotate(45deg);
+  }
+}
+
+/* Opening, on load: zoom out of the scene into the V, draw its outline, bring in the bar.
+   The nav's part of the intro is in Nav.module.css. */
+:global(.intro) .v-zoom {
+  animation: v-open 1.7s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+}
+
+:global(.intro) .dusk {
+  animation: dusk-in 1.9s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+}
+
+:global(.intro) .v-line {
+  animation: v-draw 1.2s 0.9s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+:global(.intro) .hero-bar,
+:global(.intro) .scroll-cue {
+  animation: rise 0.9s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes v-open {
+  from {
+    transform: scale(7);
+  }
+}
+
+@keyframes dusk-in {
+  from {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes v-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Portrait screens: the V is width-limited, so enlarge it */
+@media (max-aspect-ratio: 4/5) {
+  .v-zoom {
+    transform: scale(1.45);
+  }
+
+  /* Raise the photo further so the sun sits inside the enlarged V
+     (the photo's bottom edge is still covered before the V opens onto it) */
+  .dusk > img {
+    transform: translateY(calc((1 - var(--z)) * -14vh)) scale(calc(1 + var(--z) * 0.15));
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .hero-bar-devices {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue::before {
+    animation: none;
+  }
+}
+
+/* Static page (reduced motion): no opening frame, so its bar and scroll cue are not needed */
+:global(html:not(.motion)) .hero-bar,
+:global(html:not(.motion)) .scroll-cue {
+  display: none;
+}
+
+/* Interactive bits stay out of the tab order while invisible (<Motion /> toggles these classes).
+   Last in the file: these selectors are the most specific ones for these elements. */
+:global(.motion) .hero:not(:global(.copy-on)) .hero-copy :global(.actions),
+:global(.motion) .hero:global(.bar-off) .hero-bar,
+:global(.motion) .hero:global(.bar-off) .scroll-cue {
+  visibility: hidden;
+}
