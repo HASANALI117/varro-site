@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Varro site
 
-## Getting Started
+The website for Varro, a personal media server built on Jellyfin. It has:
 
-First, run the development server:
+- the homepage, plans and a download page for Varro Server for Windows;
+- Varro accounts (email and password), a demo checkout for Varro Remote and Varro Pass, and an account page;
+- PIN linking: a home server running the Varro app links to an account, and then reads that account's plan
+  from this site.
+
+Built with Next.js 16 (App Router), better-auth, Drizzle and SQLite (libSQL). The design is in
+[`docs/design.md`](docs/design.md) and the build plan in [`docs/plan.md`](docs/plan.md).
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+In `.env.local`, set `BETTER_AUTH_SECRET` to a long random string (for example `openssl rand -base64 32`).
+The other variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable                          | Local value                                   | What it is                         |
+| --------------------------------- | --------------------------------------------- | ---------------------------------- |
+| `DATABASE_URL`                    | `file:local.db`                               | SQLite file, or a libSQL/Turso URL |
+| `BETTER_AUTH_URL`                 | `http://localhost:4000`                       | Where the site runs                |
+| `NEXT_PUBLIC_APP_URL`             | `http://localhost:8096/web/`                  | "Open Varro" buttons               |
+| `NEXT_PUBLIC_SERVER_DOWNLOAD_URL` | the latest `Varro-Server-win-x64.zip` Release | Download page button               |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then create the database and start the site on <http://localhost:4000>:
 
-## Learn More
+```bash
+npm run db:migrate
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Demo account
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`npm run db:seed` creates an account from `SEED_NAME` (default `Demo`), `SEED_EMAIL` and `SEED_PASSWORD`. Put them
+in `.env.local`, or pass them in the shell for one run:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+SEED_EMAIL=demo@varro.test SEED_PASSWORD='choose-one' npm run db:seed
+```
 
-## Deploy on Vercel
+The team's demo account is listed in `brand/test-accounts.md` in the project folder, not in this repo.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Script                               | What it does                                                          |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `npm run dev`                        | Development server on port 4000                                       |
+| `npm run build` / `npm start`        | Production build, served on port 4000                                 |
+| `npm run lint`                       | ESLint                                                                |
+| `npm run typecheck`                  | Route types and `tsc`                                                 |
+| `npm run format` / `format:check`    | Prettier                                                              |
+| `npm test`                           | Vitest unit tests                                                     |
+| `npm run test:e2e`                   | Playwright, against a fresh `e2e.db` on port 3100                     |
+| `npm run db:generate` / `db:migrate` | Drizzle migrations: generate from the schema, apply to `DATABASE_URL` |
+| `npm run db:seed`                    | Create the demo account                                               |
+
+## How the Varro app links
+
+A Varro account owns the subscription; a home server is linked to one account with a PIN, PIN-based:
+
+1. An admin opens _Dashboard › Varro account_ in the Varro app.
+2. The app calls `POST /api/pins` and shows a 4-letter code and the `/link` address.
+3. The person signs in on this site, opens `/link` and enters the code.
+4. The app polls `GET /api/pins/:id` until it says `linked`, then reads the plan from
+   `GET /api/servers/:serverId/plan`.
+
+The three routes are public and open to any origin (CORS), because home servers live at any address:
+
+| Route                                     | Returns                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `POST /api/pins` `{serverId, serverName}` | `{id, code, expiresAt}`; codes expire after 10 minutes             |
+| `GET /api/pins/:id`                       | `{status: 'pending' \| 'linked' \| 'expired'}`                     |
+| `GET /api/servers/:serverId/plan`         | `{linked, product: 'pass' \| 'remote' \| null, billing, renewsAt}` |
+
+Servers are unlinked from the account page.
+
+## Demo only
+
+ Known limits:
+
+- **Payments:** checkout is a demo. No payment is taken; it just records a subscription.
+- **Account recovery:** no email verification or password reset.
+- **Server sign-in:** a Varro account does not sign you in to a server. Server users stay separate.
+- **Enforcement:** features are checked in the app only, and a server Id can be faked. Real enforcement would
+  need a signed entitlement checked by the server.
+- **Abuse protection:** no rate limiting on the PIN routes beyond the 10-minute expiry.
