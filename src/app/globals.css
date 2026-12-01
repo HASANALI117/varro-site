@@ -142,7 +142,9 @@ main > .bleed {
 
   /* invisible while parked under its mask, so a title's text-shadow can't bleed out as a line */
   opacity: clamp(0, var(--l) * 12, 1);
-  transform: translateY(calc((1 - var(--l)) * 110%));
+
+  /* eases out: the line arrives fast and settles */
+  transform: translateY(calc(pow(1 - var(--l), 3) * 110%));
 }
 
 /* One-shot reveals (only once <Motion /> is running) */
