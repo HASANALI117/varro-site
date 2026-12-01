@@ -9,8 +9,20 @@ import { useEffect } from 'react';
  */
 const GLIDE = 0.14;
 
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
 /**
- * Gives each scene its scroll progress (--p, 0..1), toggles a few classes, and runs the one-shot reveals.
+ * Gives each scene its scroll progress, toggles a few classes, and runs the one-shot reveals.
+ * A scene asks for what it needs in the markup:
+ *
+ *   data-scene          --p, 0..1 while it is pinned: from its top reaching the top of the screen to its bottom
+ *                       reaching the bottom. A scene shorter than the screen gets its whole pass instead.
+ *   data-scene="pass"   --p over its whole pass: from entering at the bottom of the screen to leaving at the top
+ *   data-stack          --q, 0..1: how much of it the next scene (its next sibling) has slid over
+ *   data-tilt           --tx and --ty, -1..1: where the mouse is on the screen, while the scene is on it
+ *   data-on="0.55"      the class .on from that progress onwards
+ *
+ * Every one of these glides (see GLIDE), and a scene has the class .live while it is on screen.
  * one scroll listener and requestAnimationFrame, no animation library. CSS does the moving.
  */
 export default function Motion() {
@@ -22,10 +34,15 @@ export default function Motion() {
     const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'), (el) => ({
       el,
       p: -1, // not placed yet: the first frame jumps straight to its value
+      q: 0,
+      tx: 0,
+      ty: 0,
       live: false,
     }));
+    const tilted = scenes.filter((s) => s.el.dataset.tilt !== undefined);
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     const nav = document.querySelector<HTMLElement>('[data-nav]');
+    const mouse = { x: 0, y: 0 };
     let lastY = window.scrollY;
     let raf = 0;
     let then = 0; // time of the previous frame while gliding, 0 when idle
@@ -36,33 +53,53 @@ export default function Motion() {
       // share of the gap closed this frame; the same glide at any frame rate
       const dt = then ? Math.min(0.05, (now - then) / 1000) : 1 / 60;
       const step = GLIDE > 0 ? 1 - Math.exp(-dt / GLIDE) : 1;
+      let gliding = false;
+      const approach = (from: number, to: number, jump: boolean) => {
+        const gap = to - from;
+        if (jump || Math.abs(gap) < 0.0005) return to;
+        gliding = true;
+        return from + gap * step;
+      };
+
       // read every rect first, then write, so styles are not flushed between reads
       const boxes = scenes.map((s) => s.el.getBoundingClientRect());
-      let gliding = false;
       scenes.forEach((s, i) => {
         const { el } = s;
         const box = boxes[i];
         // lets a scene run its idle loops (sway, shimmer) only while it is on screen
         const live = box.bottom > 0 && box.top < vh;
         if (live !== s.live) el.classList.toggle('live', (s.live = live));
+        // far-away scenes and the first frame jump: there is nothing to glide through off screen
+        const jump = s.p < 0 || box.bottom < -vh || box.top > 2 * vh;
 
-        const range = box.height - vh;
-        const target = Math.min(
-          1,
-          Math.max(0, range > 0 ? -box.top / range : (vh - box.top) / (vh + box.height)),
+        const pinned = box.height - vh;
+        const pass = (vh - box.top) / (vh + box.height);
+        const p = approach(
+          s.p,
+          clamp(pinned > 0 && el.dataset.scene !== 'pass' ? -box.top / pinned : pass),
+          jump,
         );
-        const gap = target - s.p;
-        // far-away scenes jump: there is nothing to glide through off screen
-        const far = box.bottom < -vh || box.top > 2 * vh;
-        const p = far || s.p < 0 || Math.abs(gap) < 0.0005 ? target : s.p + gap * step;
-        if (p === s.p) return;
-        if (p !== target) gliding = true;
-        s.p = p;
-        el.style.setProperty('--p', p.toFixed(4));
-        if (el.dataset.on) el.classList.toggle('on', p >= Number(el.dataset.on));
-        if (el === hero) {
-          el.classList.toggle('bar-off', p > 0.1);
-          el.classList.toggle('copy-on', p > 0.8);
+        if (p !== s.p) {
+          s.p = p;
+          el.style.setProperty('--p', p.toFixed(4));
+          if (el.dataset.on) el.classList.toggle('on', p >= Number(el.dataset.on));
+          if (el === hero) {
+            el.classList.toggle('bar-off', p > 0.1);
+            el.classList.toggle('copy-on', p > 0.8);
+          }
+        }
+
+        if (el.dataset.stack !== undefined) {
+          const over = scenes[i + 1]?.el === el.nextElementSibling ? boxes[i + 1] : undefined;
+          const q = approach(s.q, over ? clamp((box.bottom - over.top) / box.height) : 0, jump);
+          if (q !== s.q) el.style.setProperty('--q', (s.q = q).toFixed(4));
+        }
+
+        if (live && el.dataset.tilt !== undefined) {
+          const tx = approach(s.tx, mouse.x, false);
+          const ty = approach(s.ty, mouse.y, false);
+          if (tx !== s.tx) el.style.setProperty('--tx', (s.tx = tx).toFixed(3));
+          if (ty !== s.ty) el.style.setProperty('--ty', (s.ty = ty).toFixed(3));
         }
       });
       const y = window.scrollY;
@@ -77,8 +114,15 @@ export default function Motion() {
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
+    const point = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+      if (tilted.some((s) => s.live)) queue();
+    };
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
+    if (tilted.length) window.addEventListener('pointermove', point, { passive: true });
     frame(performance.now());
 
     // Hidden only once this runs, so a script error never hides content
@@ -101,6 +145,7 @@ export default function Motion() {
     return () => {
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
+      window.removeEventListener('pointermove', point);
       io.disconnect();
       cancelAnimationFrame(raf);
       root.classList.remove('reveal-ready');
