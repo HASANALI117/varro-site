@@ -29,12 +29,13 @@ export const viewport: Viewport = { themeColor: '#0c0d1b' };
 
 // Same switch as the old head script: animation unless reduced motion; the load intro only on the home page,
 // not on a section link. A home section link jumps to its section once the page has loaded and its sections
-// have their final heights; not if the reader has started moving the page themselves. Smooth scrolling is
-// only switched on after that (.ready): earlier, the browser would start sliding towards the section while the
-// page is still loading, past the hero, and the jump could not tell that slide from the reader scrolling.
-const MOTION = `var d=document.documentElement,moved=false;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');if(!location.hash&&location.pathname==='/')d.classList.add('intro')}
+// have their final heights. Only on a fresh visit (on a reload or going back, the browser puts the reader back
+// where they were), and not if the reader has started moving the page themselves. Smooth scrolling is only
+// switched on at load (.ready): earlier, the browser would start sliding towards the section while the page
+// is still loading, past the hero, and the jump could not tell that slide from the reader scrolling.
+const MOTION = `(function(){var d=document.documentElement,moved=false;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');if(!location.hash&&location.pathname==='/')d.classList.add('intro')}
 ['wheel','touchstart','keydown','pointerdown'].forEach(function(e){addEventListener(e,function(){moved=true},{once:true,passive:true,capture:true})});
-addEventListener('load',function(){var t=location.pathname==='/'&&!moved&&location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView({behavior:'instant'});d.classList.add('ready')},{once:true});`;
+addEventListener('load',function(){d.classList.add('ready');try{var n=performance.getEntriesByType('navigation')[0],t=location.pathname==='/'&&!moved&&(!n||n.type==='navigate')&&location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView({behavior:'instant'})}catch(e){}},{once:true})})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
