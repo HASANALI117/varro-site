@@ -1,7 +1,8 @@
+import { eq } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 
 import { db } from '@/lib/db/client';
-import { server } from '@/lib/db/schema';
+import { server, subscription } from '@/lib/db/schema';
 import { activeSubscription, cancel, renewalDate, serverPlan, subscribe } from '@/lib/subscriptions';
 
 import { addUser } from './helpers';
@@ -54,4 +55,20 @@ test('server plan: unlinked, linked without a plan, linked with Pass', async () 
     billing: 'lifetime',
     renewsAt: null,
   });
+});
+
+test('a double-submitted checkout leaves exactly one active subscription', async () => {
+  const u = await addUser();
+  await Promise.all([subscribe(db, u, 'pass', 'monthly'), subscribe(db, u, 'remote', 'yearly')]);
+  const rows = await db.query.subscription.findMany({ where: eq(subscription.userId, u) });
+  expect(rows).toHaveLength(2);
+  expect(rows.filter((r) => r.status === 'active')).toHaveLength(1);
+});
+
+test('server plan is empty once the owner cancels', async () => {
+  const userId = await addUser();
+  await db.insert(server).values({ id: 'srv-cancel', userId, name: 'Den', linkedAt: new Date() });
+  await subscribe(db, userId, 'pass', 'monthly');
+  await cancel(db, userId);
+  expect((await serverPlan(db, 'srv-cancel')).product).toBeNull();
 });

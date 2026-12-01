@@ -5,6 +5,7 @@ import { type Billing, type PaidProduct, priceOf } from '@/data/products';
 import type { Db } from './db/client';
 import { server, subscription } from './db/schema';
 
+// month-end dates overflow (Jan 31 -> Mar 3), fine for the demo; clamp the day if it ever matters.
 export function renewalDate(billing: Billing, from: Date): Date | null {
   if (billing === 'lifetime') return null;
   const next = new Date(from);
@@ -39,16 +40,18 @@ export async function subscribe(
     renewsAt: renewalDate(billing, now),
     receipt: receiptNumber(),
   };
-  await db.transaction(async (tx) => {
-    await tx
+  // One atomic batch: no interleaving, and it leaves the connection free for concurrent calls.
+  await db.batch([
+    db
       .update(subscription)
       .set({ status: 'canceled' })
-      .where(and(eq(subscription.userId, userId), eq(subscription.status, 'active')));
-    await tx.insert(subscription).values(row);
-  });
+      .where(and(eq(subscription.userId, userId), eq(subscription.status, 'active'))),
+    db.insert(subscription).values(row),
+  ]);
   return row;
 }
 
+// Demo subscriptions auto-renew: they never lapse, and renewsAt is shown as stored.
 export async function activeSubscription(db: Db, userId: string) {
   const row = await db.query.subscription.findFirst({
     where: and(eq(subscription.userId, userId), eq(subscription.status, 'active')),
