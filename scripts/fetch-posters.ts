@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { FILMS, posterFile } from '../src/data/films';
@@ -6,7 +6,8 @@ import { FILMS, posterFile } from '../src/data/films';
 /**
  * Downloads a poster for every film in src/data/films.ts from TMDB into public/posters, which is not in git:
  * the artwork belongs to the studios, so the repo only keeps the list of titles. Films already downloaded are
- * skipped. Needs TMDB_API_KEY (in .env.local or the shell): a v3 API key or a v4 read access token.
+ * skipped. Needs TMDB_API_KEY in .env.local (`npm run posters` loads that file): a v3 API key or a v4 read
+ * access token.
  */
 const key = process.env.TMDB_API_KEY;
 const DIR = path.join(process.cwd(), 'public', 'posters');
@@ -45,7 +46,9 @@ async function main() {
       console.warn(`Could not download the poster for ${title} (${image.status})`);
       continue;
     }
-    writeFileSync(file, Buffer.from(await image.arrayBuffer()));
+    // under another name first: a run that is cut off must not leave half a poster that the next run skips
+    writeFileSync(`${file}.part`, Buffer.from(await image.arrayBuffer()));
+    renameSync(`${file}.part`, file);
     have++;
     console.log(`${title} (${year})`);
   }

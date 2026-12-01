@@ -61,10 +61,10 @@ export const FILMS: [title: string, year: number][] = [
   ['Luca', 2021],
 ];
 
-/** `count` real posters starting at `from`, going round the list again if it is shorter; none if there are too few. */
-export function pickPosters(all: string[], count: number, from = 0): string[] {
-  if (all.length < 12) return []; // a wall of the same few posters looks worse than the made-up ones
-  return Array.from({ length: count }, (_, i) => all[(from + i) % all.length]);
+/** `count` real posters, going round the list again if it is shorter; none if there are too few. */
+export function pickPosters(all: string[], count: number): string[] {
+  if (all.length < 24) return []; // a wall that repeats the same few posters looks worse than the made-up ones
+  return Array.from({ length: count }, (_, i) => all[i % all.length]);
 }
 
 /** File name of a film's poster in public/posters. */
