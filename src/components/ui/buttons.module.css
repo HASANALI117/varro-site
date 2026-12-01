@@ -13,11 +13,20 @@
     sans-serif;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.15s,
+    scale 0.15s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .btn:hover {
   background: var(--pink-light);
+}
+
+/* gives a little under the finger */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not(:disabled) {
+    scale: 0.97;
+  }
 }
 
 /* a:focus-visible and summary:focus-visible live in globals.css */
