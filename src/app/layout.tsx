@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#0c0d1b' };
 
-// Same switch as the old head script: animation unless reduced motion; skip the load intro on a section link.
-const MOTION = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion');if(!location.hash)document.documentElement.classList.add('intro')}`;
+// Same switch as the old head script: animation unless reduced motion; the load intro only on the home page, not on a section link.
+const MOTION = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion');if(!location.hash&&location.pathname==='/')document.documentElement.classList.add('intro')}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
