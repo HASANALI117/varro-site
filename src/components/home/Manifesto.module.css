@@ -1,0 +1,29 @@
+/* Manifesto: the words light up as you scroll past (each word has its place, --t) */
+
+.manifesto {
+  --p: 1;
+  padding-top: 16vh;
+  padding-bottom: 18vh;
+}
+
+:global(.motion) .manifesto {
+  --p: 0;
+}
+
+.manifesto-text {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 5.2vw, 4.8rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.manifesto em {
+  font-style: normal;
+  color: var(--pink);
+}
+
+.manifesto :global(.w) {
+  opacity: calc(0.14 + 0.86 * clamp(0, (var(--p) - 0.2 - var(--t) * 0.38) * 14, 1));
+}

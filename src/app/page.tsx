@@ -1,4 +1,5 @@
 import Hero from '@/components/home/Hero';
+import Manifesto from '@/components/home/Manifesto';
 import Motion from '@/components/home/Motion';
 import Ticker from '@/components/home/Ticker';
 
@@ -7,6 +8,7 @@ export default function Home() {
     <main>
       <Hero />
       <Ticker />
+      <Manifesto />
       <Motion />
     </main>
   );

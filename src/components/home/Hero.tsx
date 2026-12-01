@@ -10,7 +10,7 @@ const v = (i: number) => ({ '--i': i }) as React.CSSProperties;
 /** "Through the V": the camera flies through a V-shaped window, VARRO rises and splits, the headline slides in. */
 export default function Hero() {
   return (
-    <section id="top" className={styles.hero} data-scene data-hero aria-labelledby="heroTitle">
+    <section id="top" className={`${styles.hero} bleed`} data-scene data-hero aria-labelledby="heroTitle">
       <div className={styles['hero-stage']}>
         <div className={styles.dusk}>
           {/* object-fit: cover on a 16:9 photo: as wide as the screen, or 16/9 of its height on portrait screens */}
