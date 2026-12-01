@@ -93,7 +93,7 @@ def paint_out(alpha):
     hole[SKY_BOTTOM:] = (cv2.dilate(cover, np.ones((5, 5), np.uint8)) > 0)[SKY_BOTTOM:]
     back = im.astype(np.float32)
     # colour sources: pixels well away from any palm, averaged without letting palm pixels bleed in
-    solid = ~(cv2.dilate(hole.astype(np.uint8), np.ones((41, 41), np.uint8)) > 0)
+    solid = ~(cv2.dilate(hole.astype(np.uint8), np.ones((61, 61), np.uint8)) > 0)
     solid[SKY_BOTTOM:] = ~(cv2.dilate(hole.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)[SKY_BOTTOM:]
     wgt = cv2.GaussianBlur(solid.astype(np.float32), (0, 0), 8)
     smooth = cv2.GaussianBlur(back * solid[..., None], (0, 0), 8) / np.maximum(wgt, 1e-3)[..., None]
@@ -110,8 +110,9 @@ def paint_out(alpha):
         use_right = ((xs < half) | (idx == 0)) & (idx < src_x.size)
         filled[y, xs] = smooth[y, np.where(use_right, right, left)]
     fill_blur = cv2.GaussianBlur(filled, (0, 0), sigmaX=16, sigmaY=14)  # blend so rows do not streak
-    feather = cv2.dilate(cover, np.ones((29, 29), np.uint8)).astype(np.float32)
-    mask3 = cv2.GaussianBlur(feather, (0, 0), 5)
+    # generous: the photo is slightly darker for some way around each frond, and that haze must go too
+    feather = cv2.dilate(cover, np.ones((61, 61), np.uint8)).astype(np.float32)
+    mask3 = cv2.GaussianBlur(feather, (0, 0), 8)
     tight = cv2.GaussianBlur(cv2.dilate(cover, np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1.5)
     mask3[SKY_BOTTOM:] = tight[SKY_BOTTOM:]
     mask3 = mask3[..., None]
