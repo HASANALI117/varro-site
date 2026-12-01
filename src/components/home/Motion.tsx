@@ -83,13 +83,15 @@ export default function Motion() {
 
     // Hidden only once this runs, so a script error never hides content
     const io = new IntersectionObserver(
-      (entries) =>
+      (entries) => {
+        let wait = 0; // what comes into view together reveals one after another
         entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('in');
-            io.unobserve(e.target);
-          }
-        }),
+          if (!e.isIntersecting) return;
+          (e.target as HTMLElement).style.setProperty('--wait', String(wait++));
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        });
+      },
       { rootMargin: '0px 0px -8% 0px' },
     );
     const reveals = document.querySelectorAll('[data-reveal]');

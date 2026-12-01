@@ -147,18 +147,53 @@ main > .bleed {
   transform: translateY(calc(pow(1 - var(--l), 3) * 110%));
 }
 
-/* One-shot reveals (only once <Motion /> is running) */
+/* One-shot reveals (only once <Motion /> is running). Things that come into view together follow one another:
+   <Motion /> numbers them (--wait). `translate`, not `transform`, so an element keeps its transform for itself. */
 .reveal-ready [data-reveal] {
   opacity: 0;
-  transform: translateY(40px);
+  translate: 0 40px;
   transition:
-    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--wait, 0) * 90ms),
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--wait, 0) * 90ms);
 }
 
 .reveal-ready [data-reveal].in {
   opacity: 1;
-  transform: none;
+  translate: none;
+}
+
+/* A group reveals its children one after another and stays put itself. An animation, not a transition,
+   so the children keep their own transitions (hover) */
+.reveal-ready [data-reveal='group'] {
+  opacity: 1;
+  translate: none;
+}
+
+.reveal-ready [data-reveal='group']:not(.in) > * {
+  opacity: 0;
+}
+
+.reveal-ready [data-reveal='group'].in > * {
+  animation: reveal-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.reveal-ready [data-reveal='group'].in > :nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.reveal-ready [data-reveal='group'].in > :nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.reveal-ready [data-reveal='group'].in > :nth-child(n + 4) {
+  animation-delay: 270ms;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
 }
 
 /* Film grain over everything */
