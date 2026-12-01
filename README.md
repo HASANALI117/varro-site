@@ -36,12 +36,19 @@ npm run dev
 
 ### Demo account
 
-`npm run db:seed` creates an account from `SEED_NAME` (default `Demo`), `SEED_EMAIL` and `SEED_PASSWORD`. Put them
-in `.env.local`, or pass them in the shell for one run:
+`npm run db:seed` creates an account from `SEED_NAME` (default `Demo`), `SEED_EMAIL` and `SEED_PASSWORD`. Add them
+to `.env.local`, which must exist because the script loads it (it also holds `BETTER_AUTH_SECRET` and
+`DATABASE_URL`), then run it once after `npm run db:migrate`:
 
 ```bash
-SEED_EMAIL=demo@varro.test SEED_PASSWORD='choose-one' npm run db:seed
+# in .env.local
+SEED_EMAIL=demo@varro.test
+SEED_PASSWORD=<a long random password>
+
+npm run db:seed
 ```
+
+Keep the password out of the command line, where it ends up in your shell history.
 
 The team's demo account is listed in `brand/test-accounts.md` in the project folder, not in this repo.
 
