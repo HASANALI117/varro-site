@@ -27,8 +27,12 @@ export default function LinkForm() {
         <input
           className={forms.code}
           name="code"
-          maxLength={4}
+          // Room for a pasted "AB CD"; spaces are dropped as you type or paste
+          maxLength={9}
           minLength={4}
+          onChange={(e) => {
+            e.currentTarget.value = e.currentTarget.value.replace(/\s/g, '').slice(0, 4);
+          }}
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import buttons from '@/components/ui/buttons.module.css';
 import forms from '@/components/ui/forms.module.css';
+import SubmitButton from '@/components/ui/SubmitButton';
 import { productName } from '@/data/products';
 import { db } from '@/lib/db/client';
 import { server } from '@/lib/db/schema';
@@ -47,7 +48,9 @@ export default async function AccountPage() {
               <span>{sub.receipt}</span>
             </p>
             <form action={cancelSubscription}>
-              <button className={secondary}>Cancel subscription</button>
+              <SubmitButton className={secondary} pendingText="Cancelling...">
+                Cancel subscription
+              </SubmitButton>
             </form>
           </>
         ) : (
@@ -71,7 +74,9 @@ export default async function AccountPage() {
                   <span className="muted">Linked {longDate(s.linkedAt)}</span>
                 </div>
                 <form action={unlinkServer.bind(null, s.id)}>
-                  <button className={`${secondary} ${buttons['btn-small']}`}>Unlink</button>
+                  <SubmitButton className={`${secondary} ${buttons['btn-small']}`} pendingText="Unlinking...">
+                    Unlink
+                  </SubmitButton>
                 </form>
               </li>
             ))}

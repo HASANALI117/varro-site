@@ -1,6 +1,7 @@
 'use server';
 import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 
 import { db } from '@/lib/db/client';
 import { server } from '@/lib/db/schema';
@@ -13,8 +14,12 @@ export async function cancelSubscription() {
   revalidatePath('/account');
 }
 
-export async function unlinkServer(serverId: string) {
+const ServerId = z.string().min(1).max(200);
+
+export async function unlinkServer(serverId: unknown) {
   const user = await requireUser('/account');
-  await db.delete(server).where(and(eq(server.id, serverId), eq(server.userId, user.id)));
+  const id = ServerId.safeParse(serverId);
+  if (!id.success) return;
+  await db.delete(server).where(and(eq(server.id, id.data), eq(server.userId, user.id)));
   revalidatePath('/account');
 }
