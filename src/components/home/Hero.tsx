@@ -1,20 +1,62 @@
 import Image from 'next/image';
 
-import hero from '@/assets/art/hero.jpg';
+import back from '@/assets/art/hero-back.jpg';
+import palmLeft from '@/assets/art/hero-palm-left.webp';
+import palmRight from '@/assets/art/hero-palm-right.webp';
 import buttons from '@/components/ui/buttons.module.css';
 
 import styles from './Hero.module.css';
 
 const v = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
-/** "Through the V": the camera flies through a V-shaped window, VARRO rises and splits, the headline slides in. */
+/**
+ * "Through the V": the camera flies through a V-shaped window into the bay, VARRO rises behind the palms and
+ * splits, the headline slides in. The bay is the hero photo cut into two depths (sky and sea; the two palms),
+ * so the palms slide past faster than the sky.
+ */
 export default function Hero() {
   return (
     <section id="top" className={`${styles.hero} bleed`} data-scene data-hero aria-labelledby="heroTitle">
       <div className={styles['hero-stage']}>
+        {/* Far: sky, sun and sea, with a glow on the sun and glints on its reflection */}
         <div className={styles.dusk}>
-          {/* object-fit: cover on a 16:9 photo: as wide as the screen, or 16/9 of its height on portrait screens */}
-          <Image src={hero} alt="" fill preload sizes="max(100vw, 178vh)" />
+          <div className={`${styles.scene} ${styles.far}`}>
+            {/* shown as wide as the screen, or 16/9 of its height on portrait screens, then pushed in a little */}
+            <Image src={back} alt="" fill preload sizes="max(112vw, 200vh)" />
+            <i className={styles.bloom} />
+            <i className={styles.glints}>
+              <i />
+              <i />
+            </i>
+          </div>
+        </div>
+
+        <p className={styles['hero-word']} aria-hidden="true">
+          {[...'VARRO'].map((letter, i) => (
+            <span key={i} style={{ '--i': i - 2, '--d': Math.abs(i - 2) } as React.CSSProperties}>
+              {letter}
+            </span>
+          ))}
+        </p>
+
+        {/* Near: the palms, in front of the wordmark */}
+        <div className={styles.fore} aria-hidden="true">
+          <div className={`${styles.scene} ${styles.near}`}>
+            <Image
+              className={`${styles.palm} ${styles['palm-left']}`}
+              src={palmLeft}
+              alt=""
+              loading="eager"
+              sizes="max(43vw, 76vh)"
+            />
+            <Image
+              className={`${styles.palm} ${styles['palm-right']}`}
+              src={palmRight}
+              alt=""
+              loading="eager"
+              sizes="max(45vw, 79vh)"
+            />
+          </div>
         </div>
         <div className={styles['hero-scrim']} aria-hidden="true" />
 
@@ -45,14 +87,6 @@ export default function Hero() {
             />
           </svg>
         </div>
-
-        <p className={styles['hero-word']} aria-hidden="true">
-          {[...'VARRO'].map((letter, i) => (
-            <span key={i} style={v(i - 2)}>
-              {letter}
-            </span>
-          ))}
-        </p>
 
         <div className={styles['hero-copy']}>
           <h1 id="heroTitle">

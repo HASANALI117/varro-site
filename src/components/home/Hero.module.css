@@ -14,11 +14,19 @@
 }
 
 .hero-stage {
-  /* Sub-steps of the hero, each 0..1 */
+  /* Sub-steps of the hero, each 0..1 as you scroll through its part ... */
   --z: clamp(0, (var(--p) - 0.02) / 0.42, 1); /* fly through the V */
-  --w: clamp(0, (var(--p) - 0.3) / 0.18, 1); /* VARRO rises */
-  --k: clamp(0, (var(--p) - 0.48) / 0.18, 1); /* VARRO splits apart */
+  --w: clamp(0, (var(--p) - 0.28) / 0.22, 1); /* VARRO rises */
+  --k: clamp(0, (var(--p) - 0.5) / 0.16, 1); /* VARRO splits apart */
   --c: clamp(0, (var(--p) - 0.8) / 0.1, 1); /* lead and buttons */
+  --cam: clamp(0, (var(--p) - 0.02) / 0.88, 1); /* the camera pushes in from the V until the headline is up */
+
+  /* ... and the same steps with a curve, so nothing starts or stops abruptly */
+  --ze: calc(var(--z) * var(--z) * (3 - 2 * var(--z))); /* eases in and out: a camera move */
+  --ke: calc(var(--k) * var(--k)); /* eases in: the letters accelerate away */
+  --ce: calc(1 - pow(1 - var(--c), 3)); /* eases out: arrives and settles */
+  --came: calc(1 - pow(1 - var(--cam), 2)); /* eases out: nearly still by the time there is text to read */
+  --lift: -9vh; /* the camera starts higher up, so the sun sits in the notch of the V */
 
   position: sticky;
   top: 0;
@@ -27,24 +35,157 @@
   background: var(--ink);
 }
 
-/* Dusk photo; the gradient shows until it loads */
-.dusk {
+/* The bay, in two depths. .dusk holds the far plate (sky, sun, sea); .fore the near one (the palms).
+   The gradient shows until the photo loads. */
+.dusk,
+.fore {
   position: absolute;
   inset: 0;
+}
+
+.dusk {
   background: linear-gradient(#0c0d1b, #3d2a7c 40%, #ef5f95 60%, #ffb565 64%, #9a3f93 70%, #0c0d1b);
 }
 
-.dusk > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.fore {
+  pointer-events: none;
+}
 
-  /* The camera pushes in from higher up, so the photo's bottom edge
-     is covered again before the opening V reaches the bottom of the screen */
-  object-fit: cover;
-  transform: translateY(calc((1 - var(--z)) * -9vh)) scale(calc(1 + var(--z) * 0.15));
+/* A box with the photo's shape that always covers the stage (what object-fit: cover does). Everything placed
+   inside it in % stays on the same spot of the picture at any screen shape, and both plates line up exactly. */
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 100vh * 1672 / 941);
+  aspect-ratio: 1672 / 941;
+  translate: -50% -50%;
   transform-origin: 50% 30%;
+}
+
+/* The camera pushes in: the far plate grows a little, the near one three times as much, so the palms slide out
+   towards the edges faster than the sky moves. At --p: 0 the two transforms are the same and the plates give
+   the photo. */
+.far {
+  transform: translateY(calc((1 - var(--ze)) * var(--lift))) scale(calc(1 + var(--came) * 0.13));
+}
+
+.near {
+  transform: translateY(calc((1 - var(--ze)) * var(--lift) + var(--came) * 3vh))
+    scale(calc(1 + var(--came) * 0.4));
+}
+
+.palm {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+/* widths: each palm's share of the photo, as printed by scripts/plates/export.py */
+.palm-left {
+  left: 0;
+  width: 28.589%;
+  transform-origin: 8% 100%;
+}
+
+.palm-right {
+  right: 0;
+  width: 29.605%;
+  transform-origin: 92% 100%;
+}
+
+/* Glow on the sun (50% across, 70.1% down the photo); grows as the camera closes in */
+.bloom {
+  position: absolute;
+  left: 50%;
+  top: 70.1%;
+  width: 36%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 170, 0.5),
+    rgba(255, 150, 92, 0.2) 36%,
+    rgba(255, 96, 158, 0) 72%
+  );
+  mix-blend-mode: screen;
+  opacity: calc(0.5 + var(--came) * 0.35);
+}
+
+/* Glints on the sun's reflection: bright streaks seen through a second, moving layer of gaps, so they flicker.
+   Only transforms move, on the compositor; the two textures are drawn once. */
+.glints {
+  position: absolute;
+  left: 44%;
+  top: 74.2%;
+  width: 12%;
+  height: 25.8%;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 34%, #000 66%, transparent),
+    linear-gradient(transparent, #000 18%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+
+.glints i {
+  position: absolute;
+  inset: 0 -256px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='128'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .3' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .78 0 0 0 0 .45 0 0 0 11 -6.4'/%3E%3C/filter%3E%3Crect width='256' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.glints i + i {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='128'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .22' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -12 7'/%3E%3C/filter%3E%3Crect width='256' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Idle life, only while the hero is on screen (<Motion /> sets .live): the palms sway, the sun breathes,
+   the water glints */
+:global(.motion) .hero:global(.live) .palm-left {
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+:global(.motion) .hero:global(.live) .palm-right {
+  animation: sway 11s -4s ease-in-out infinite alternate-reverse;
+}
+
+:global(.motion) .hero:global(.live) .bloom {
+  animation: breathe 6s ease-in-out infinite alternate;
+}
+
+:global(.motion) .hero:global(.live) .glints i {
+  animation: drift 9s linear infinite;
+}
+
+:global(.motion) .hero:global(.live) .glints i + i {
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+
+@keyframes sway {
+  from {
+    rotate: -0.35deg;
+  }
+
+  to {
+    rotate: 0.4deg;
+  }
+}
+
+@keyframes breathe {
+  from {
+    scale: 0.95;
+  }
+
+  to {
+    scale: 1.07;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: -256px 0;
+  }
 }
 
 /* Darkens behind the headline, then to ink as the next section arrives */
@@ -80,7 +221,8 @@
 }
 
 .v-window {
-  transform: scale(calc(1 + 16 * var(--z) * var(--z) * var(--z)));
+  /* doubling at a steady rate reads as a steady approach; a plain 1..17 ramp would rush the start */
+  transform: scale(pow(17, var(--ze)));
   opacity: calc((1 - var(--z)) * 5);
 }
 
@@ -99,7 +241,7 @@
   opacity: calc(1 - var(--z) * 6);
 }
 
-/* Giant wordmark: rises into the scene, then splits apart */
+/* Giant wordmark: rises behind the palms, the middle letter first, then splits apart */
 .hero-word {
   position: absolute;
   inset: 0;
@@ -117,12 +259,19 @@
 }
 
 .hero-word span {
-  display: inline-block;
-  opacity: calc(var(--w) - var(--k));
+  --r: clamp(
+    0,
+    (var(--w) - var(--d) * 0.13) / 0.74,
+    1
+  ); /* this letter's rise; --d: letters from the middle */
+  --re: calc(1 - pow(1 - var(--r), 3));
 
-  /* outer letters fly sideways, the middle one past the camera */
-  transform: translate(calc(var(--i) * var(--k) * 26vw), calc((1 - var(--w)) * 45vh - var(--k) * 8vh))
-    scale(calc(1 + var(--k) * 0.35));
+  display: inline-block;
+  opacity: calc(min(1, var(--r) * 3) - var(--k) * 1.15);
+
+  /* outer letters fly sideways behind the palms, the middle one past the camera */
+  transform: translate(calc(var(--i) * var(--ke) * 30vw), calc((1 - var(--re)) * 36vh - var(--ke) * 6vh))
+    scale(calc(1 + var(--ke) * 0.4));
 }
 
 /* Headline lines slide up out of their own masks, one after another */
@@ -153,13 +302,13 @@
   color: #fff;
   text-shadow: 0 1px 14px rgba(12, 13, 27, 0.9);
   opacity: var(--c);
-  transform: translateY(calc((1 - var(--c)) * 24px));
+  transform: translateY(calc((1 - var(--ce)) * 28px));
 }
 
 .hero-copy :global(.actions) {
   justify-content: center;
   opacity: var(--c);
-  transform: translateY(calc((1 - var(--c)) * 24px));
+  transform: translateY(calc((1 - var(--ce)) * 28px));
 }
 
 /* Bottom bar of the opening frame */
@@ -234,7 +383,8 @@
   animation: v-open 1.7s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
 }
 
-:global(.intro) .dusk {
+:global(.intro) .dusk,
+:global(.intro) .fore {
   animation: dusk-in 1.9s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
 }
 
@@ -263,6 +413,7 @@
   from {
     stroke-dashoffset: 1;
   }
+
   to {
     stroke-dashoffset: 0;
   }
@@ -275,16 +426,15 @@
   }
 }
 
-/* Portrait screens: the V is width-limited, so enlarge it */
+/* Portrait screens: the V is width-limited, so enlarge it, and raise the photo further so the sun sits inside
+   the enlarged V (the photo's bottom edge is still covered before the V opens onto it) */
 @media (max-aspect-ratio: 4/5) {
   .v-zoom {
     transform: scale(1.45);
   }
 
-  /* Raise the photo further so the sun sits inside the enlarged V
-     (the photo's bottom edge is still covered before the V opens onto it) */
-  .dusk > img {
-    transform: translateY(calc((1 - var(--z)) * -14vh)) scale(calc(1 + var(--z) * 0.15));
+  .hero-stage {
+    --lift: -14vh;
   }
 }
 
