@@ -1,4 +1,6 @@
+import { pickPosters } from '@/data/films';
 import { posters } from '@/data/posters';
+import { filmPosters } from '@/lib/films';
 
 import styles from './AppMockup.module.css';
 import Poster from './Poster';
@@ -8,6 +10,7 @@ const ROW = posters(5, 7);
 
 /** The Varro app home screen, sized from the device screen it sits in. */
 export default function AppMockup({ device }: { device: 'tv' | 'laptop' | 'tablet' | 'phone' }) {
+  const real = pickPosters(filmPosters(), ROW.length);
   return (
     <div className={`${styles.ui} ${styles[device] ?? ''}`}>
       <div className={styles['ui-top']}>
@@ -27,7 +30,7 @@ export default function AppMockup({ device }: { device: 'tv' | 'laptop' | 'table
       <p className={styles['ui-label']}>Continue watching</p>
       <div className={styles['ui-row']}>
         {ROW.map((poster, i) => (
-          <Poster key={i} {...poster} />
+          <Poster key={i} {...poster} image={real[i]} />
         ))}
       </div>
     </div>

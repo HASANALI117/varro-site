@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 import type { PosterData } from '@/data/posters';
 
 import styles from './Poster.module.css';
@@ -19,8 +21,19 @@ export function PalmSymbol() {
   );
 }
 
-/** One made-up poster: a two-colour sky, a motif, the title and a runtime. Sized from its own width. */
-export default function Poster({ title, runtime, sky, motif }: PosterData) {
+/**
+ * One poster, sized from its own width: a real film poster when `image` is given, otherwise a made-up one
+ * (a two-colour sky, a motif, the title and a runtime).
+ */
+export default function Poster({ title, runtime, sky, motif, image }: PosterData & { image?: string }) {
+  if (image) {
+    return (
+      <div className={styles.poster}>
+        {/* 12vw wide on the library wall (28vw on phones), smaller in the app mock-ups */}
+        <Image src={image} alt="" width={342} height={513} sizes="(max-width: 700px) 28vw, 15vw" />
+      </div>
+    );
+  }
   return (
     <div
       className={`${styles.poster} ${styles[`m-${motif}`]}`}

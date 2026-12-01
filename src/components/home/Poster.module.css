@@ -1,12 +1,20 @@
-/* Made-up posters, sized from their own width */
+/* Posters, sized from their own width: a real one is just its image, a made-up one is drawn below */
 .poster {
   position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   container-type: inline-size;
   border-radius: 5% / 3.3%;
-  background: linear-gradient(170deg, var(--a), var(--b));
+  background: linear-gradient(170deg, var(--a, var(--panel)), var(--b, var(--panel-2)));
   box-shadow: 0 1vw 3vw rgba(0, 0, 0, 0.35);
+}
+
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .poster b,

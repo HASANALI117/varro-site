@@ -1,3 +1,6 @@
+import { pickPosters } from '@/data/films';
+import { filmPosters } from '@/lib/films';
+
 import styles from './Footer.module.css';
 
 export default function Footer() {
@@ -7,6 +10,13 @@ export default function Footer() {
         Varro is a personal media server for Varro at , built on the open-source Jellyfin media
         server. Checkout is a demo: no real payments are taken.
       </p>
+      {/* the notice TMDB asks for, whenever its posters are on the homepage */}
+      {pickPosters(filmPosters(), 1).length > 0 && (
+        <p>
+          Film posters come from TMDB and belong to their owners. This product uses the TMDB API but is not
+          endorsed or certified by TMDB.
+        </p>
+      )}
     </footer>
   );
 }
