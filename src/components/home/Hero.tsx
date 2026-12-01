@@ -29,6 +29,8 @@ export default function Hero() {
           </div>
         </div>
 
+        <div className={styles['hero-scrim']} aria-hidden="true" />
+
         <p className={styles['hero-word']} aria-hidden="true">
           {[...'VARRO'].map((letter, i) => (
             <span key={i} style={{ '--i': i - 2, '--d': Math.abs(i - 2) } as React.CSSProperties}>
@@ -37,7 +39,7 @@ export default function Hero() {
           ))}
         </p>
 
-        {/* Near: the palms, in front of the wordmark */}
+        {/* Near: the palms, in front of the wordmark. Tall phones never see them, so they get the smallest file. */}
         <div className={styles.fore} aria-hidden="true">
           <div className={`${styles.scene} ${styles.near}`}>
             <Image
@@ -45,18 +47,18 @@ export default function Hero() {
               src={palmLeft}
               alt=""
               loading="eager"
-              sizes="max(43vw, 76vh)"
+              sizes="(max-aspect-ratio: 7/10) 1px, max(43vw, 76vh)"
             />
             <Image
               className={`${styles.palm} ${styles['palm-right']}`}
               src={palmRight}
               alt=""
               loading="eager"
-              sizes="max(45vw, 79vh)"
+              sizes="(max-aspect-ratio: 7/10) 1px, max(45vw, 79vh)"
             />
           </div>
         </div>
-        <div className={styles['hero-scrim']} aria-hidden="true" />
+        <div className={styles['hero-ink']} aria-hidden="true" />
 
         <div className={styles['v-zoom']} aria-hidden="true">
           <svg
