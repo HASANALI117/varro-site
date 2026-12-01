@@ -26,6 +26,7 @@ The other variables:
 | `BETTER_AUTH_URL`                 | `http://localhost:4000`                       | Where the site runs                |
 | `NEXT_PUBLIC_APP_URL`             | `http://localhost:8096/web/`                  | "Open Varro" buttons               |
 | `NEXT_PUBLIC_SERVER_DOWNLOAD_URL` | the latest `Varro-Server-win-x64.zip` Release | Download page button               |
+| `TMDB_API_KEY`                    | optional: your TMDB API key                   | Only for `npm run posters`         |
 
 Then create the database and start the site on <http://localhost:4000>:
 
@@ -68,12 +69,17 @@ TMDB asks for. Edit `src/data/films.ts` to change the films.
 (Python with OpenCV, NumPy and Pillow):
 
 ```bash
-python scripts/plates/cut.py path/to/hero.png tmp/plates
-python scripts/plates/check.py path/to/hero.png tmp/plates   # how clean is the cut?
-python scripts/plates/export.py tmp/plates src/assets/art    # prints the palm widths for Hero.module.css
+python scripts/plates/cut.py path/to/hero.png ../plates      # a work folder outside the repo
+python scripts/plates/check.py path/to/hero.png ../plates    # how clean is the cut?
+python scripts/plates/export.py ../plates src/assets/art     # prints the palm widths for Hero.module.css
 ```
 
 The cut expects the same kind of picture: dark palms at the left and right edges against a brighter sky.
+A new photo also means new numbers in `Hero.module.css`: the palm widths the export prints, the photo's shape in
+`.scene`, and where the sun and its reflection are (`.bloom`, `.glints`).
+
+**The city's twinkling windows** are listed in `src/data/cityLights.ts`, found in the photo by
+`scripts/plates/city_lights.py` (see its first lines). Run it again if the city photo changes.
 
 **How fast scenes follow the scroll** is one number, `GLIDE` in `src/components/home/Motion.tsx`.
 
