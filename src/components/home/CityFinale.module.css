@@ -51,7 +51,8 @@
   will-change: transform;
 }
 
-/* Lit windows (their places are the box-shadows, from src/data/cityLights.ts). Invisible until they twinkle. */
+/* Lit windows, as dark dots (their places are the box-shadows, from src/data/cityLights.ts). A dot that fades in
+   switches its window off for a moment; brightening a window that is already lit would not show. */
 .lights {
   position: absolute;
   left: 0;
@@ -90,7 +91,7 @@
 
 /* Idle life while the city is on screen (<Motion /> sets .live): each group of windows at its own pace */
 :global(.motion) .city:global(.live) .lights {
-  animation: twinkle calc(2.9s + var(--g) * 0.9s) calc(var(--g) * -1.3s) ease-in-out infinite;
+  animation: twinkle calc(5.3s + var(--g) * 1.7s) calc(var(--g) * -2.1s) ease-in-out infinite;
 }
 
 :global(.motion) .city:global(.live) .beacon {
@@ -99,20 +100,15 @@
 
 @keyframes twinkle {
   0%,
+  40%,
+  70%,
   100% {
     opacity: 0;
   }
 
-  22% {
-    opacity: 0.85;
-  }
-
-  45% {
-    opacity: 0.15;
-  }
-
-  68% {
-    opacity: 1;
+  47%,
+  62% {
+    opacity: 0.92;
   }
 }
 
