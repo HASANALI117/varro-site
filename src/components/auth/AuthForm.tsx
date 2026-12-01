@@ -6,10 +6,7 @@ import { useState } from 'react';
 import buttons from '@/components/ui/buttons.module.css';
 import forms from '@/components/ui/forms.module.css';
 import { authClient } from '@/lib/auth-client';
-
-/** Only same-site paths, so ?next= can't send people elsewhere. */
-const safeNext = (next: string | null) =>
-  next?.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/account';
+import { safeNext } from '@/lib/safe-next';
 
 export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const router = useRouter();
