@@ -5,6 +5,7 @@ import palmLeft from '@/assets/art/hero-palm-left.webp';
 import palmRight from '@/assets/art/hero-palm-right.webp';
 import buttons from '@/components/ui/buttons.module.css';
 
+import Glints from './Glints';
 import styles from './Hero.module.css';
 
 const v = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -24,10 +25,7 @@ export default function Hero() {
             {/* shown as wide as the screen, or 16/9 of its height on portrait screens, then pushed in a little */}
             <Image src={back} alt="" fill preload sizes="max(112vw, 200vh)" />
             <i className={styles.bloom} />
-            <i className={styles.glints}>
-              <i />
-              <i />
-            </i>
+            <Glints className={styles.glints} />
           </div>
         </div>
 

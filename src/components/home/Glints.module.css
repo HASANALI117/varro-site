@@ -1,0 +1,32 @@
+/* Glints on water: bright streaks seen through a second, moving layer of gaps, so they flicker.
+   Only transforms move, on the compositor; the two textures are drawn once. */
+.glints {
+  position: absolute;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.glints i {
+  position: absolute;
+  inset: 0 -256px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='128'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .3' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .78 0 0 0 0 .45 0 0 0 11 -6.4'/%3E%3C/filter%3E%3Crect width='256' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.glints i + i {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='128'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .22' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -12 7'/%3E%3C/filter%3E%3Crect width='256' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:global(.motion) :global(.live) .glints i {
+  animation: drift 9s linear infinite;
+}
+
+:global(.motion) :global(.live) .glints i + i {
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+
+@keyframes drift {
+  to {
+    translate: -256px 0;
+  }
+}
