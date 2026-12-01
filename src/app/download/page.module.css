@@ -1,0 +1,47 @@
+/* Clears the fixed nav; same column as the home sections */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 140px 24px 0;
+}
+
+.page h1 {
+  margin-bottom: 40px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+/* Panel cards, as the plan cards */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px 24px 24px;
+  background: var(--panel);
+  border-radius: 12px;
+}
+
+.card h2 {
+  margin-bottom: 0;
+  font-size: 1.6rem;
+  color: var(--cream);
+}
+
+.card p {
+  flex: 1;
+  margin: 16px 0 24px;
+}
+
+.card code {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
