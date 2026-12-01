@@ -8,6 +8,13 @@
       "when": 1796105259344,
       "tag": "0000_quiet_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796105282277,
+      "tag": "0001_slippery_puff_adder",
+      "breakpoints": true
     }
   ]
 }
