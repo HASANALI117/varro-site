@@ -1,0 +1,81 @@
+/* Library wall: tilted posters, columns drifting in opposite directions */
+
+.library {
+  --p: 0.5;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 130vh;
+  overflow: clip;
+  text-align: center;
+}
+
+:global(.motion) .library {
+  --p: 0;
+}
+
+.wall {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  gap: 1.5vw;
+  transform: translate(-50%, -50%) perspective(1600px) rotateX(24deg) rotateZ(-11deg) scale(1.2);
+}
+
+.wall-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vw;
+  width: 12vw;
+  transform: translateY(calc((var(--p) - 0.5) * 40vh));
+}
+
+.wall-col:nth-child(even) {
+  transform: translateY(calc((0.5 - var(--p)) * 40vh - 9vw));
+}
+
+/* Fades the wall into the page and darkens it behind the title */
+.library::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 46% 40% at 50% 50%,
+      rgba(12, 13, 27, 0.9),
+      rgba(12, 13, 27, 0.55) 65%,
+      rgba(12, 13, 27, 0.25)
+    ),
+    linear-gradient(var(--ink), rgba(12, 13, 27, 0) 25%, rgba(12, 13, 27, 0) 75%, var(--ink));
+}
+
+.library-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  padding: 0 24px;
+}
+
+.library-copy h2 {
+  margin: 0;
+  font-size: clamp(2.2rem, 7.4vw, 7rem);
+  line-height: 0.9;
+}
+
+.library-copy :global(.lead) {
+  max-width: 540px;
+  margin: 24px auto 0;
+  color: #fff;
+}
+
+@media (max-width: 700px) {
+  .wall,
+  .wall-col {
+    gap: 3vw;
+  }
+
+  .wall-col {
+    width: 28vw;
+  }
+}
