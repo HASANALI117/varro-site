@@ -16,6 +16,10 @@ export default defineConfig({
       DATABASE_URL: 'file:e2e.db',
       BETTER_AUTH_SECRET: 'e2e-only-secret-not-used-anywhere-else-0000',
       BETTER_AUTH_URL: `http://localhost:${PORT}`,
+      // Inlined into the client bundle at build time
+      NEXT_PUBLIC_APP_URL: 'http://localhost:8096/web/',
+      NEXT_PUBLIC_SERVER_DOWNLOAD_URL:
+        'https://github.com/HASANALI117/varro-site/releases/latest/download/Varro-Server-win-x64.zip',
     },
   },
 });
