@@ -1,8 +1,9 @@
-import Hero from '@/components/home/Hero';
+﻿import Hero from '@/components/home/Hero';
 import Library from '@/components/home/Library';
 import Manifesto from '@/components/home/Manifesto';
 import Motion from '@/components/home/Motion';
 import { PalmSymbol } from '@/components/home/Poster';
+import Screens from '@/components/home/Screens';
 import Ticker from '@/components/home/Ticker';
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
       <Ticker />
       <Manifesto />
       <Library />
+      <Screens />
       <Motion />
     </main>
   );

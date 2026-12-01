@@ -1,0 +1,152 @@
+/* Every screen: the TV fills the view, then shrinks into a line-up as the others slide in */
+
+.screens {
+  --p: 1;
+  position: relative;
+}
+
+:global(.motion) .screens {
+  --p: 0;
+  height: 260vh;
+}
+
+.screens-stage {
+  --e: clamp(0, var(--p) / 0.5, 1); /* TV shrinks into place */
+  --d1: clamp(0, (var(--p) - 0.14) / 0.36, 1); /* laptop */
+  --d2: clamp(0, (var(--p) - 0.2) / 0.36, 1); /* tablet */
+  --d3: clamp(0, (var(--p) - 0.26) / 0.36, 1); /* phone */
+  --tc: clamp(0, (var(--p) - 0.42) / 0.16, 1); /* title and note */
+  --fill: 3; /* TV scale that fills a landscape screen */
+  --box: min(80vw, 104vh); /* width of the line-up, centred on the screen */
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+  background: radial-gradient(ellipse 55% 45% at 50% 58%, rgba(121, 84, 199, 0.28), rgba(12, 13, 27, 0) 70%);
+}
+
+.screens-copy,
+.screens-note {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  text-align: center;
+  opacity: var(--tc);
+}
+
+.screens-copy {
+  top: calc(50vh - var(--box) * 0.28 - 2vh);
+  transform: translateY(-100%) translateY(calc((1 - var(--tc)) * 30px));
+}
+
+.screens-copy h2 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+}
+
+.screens-note {
+  top: calc(50vh + var(--box) * 0.28 + 3vh);
+  color: var(--lavender);
+}
+
+.devices {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--box);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+.dev {
+  position: absolute;
+  border: 0.5cqw solid #05060d;
+  background: #05060d;
+  box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, 0.55);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.dev-tv {
+  z-index: 1;
+  left: 20%;
+  top: 2%;
+  width: 60%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.8cqw;
+
+  /* starts centred on the screen and big enough to fill it */
+  transform: translateY(calc((1 - var(--e)) * var(--box) * 0.10125))
+    scale(calc(1 + (var(--fill) - 1) * (1 - var(--e))));
+}
+
+.dev-tv::after {
+  content: '';
+  position: absolute;
+  left: 40%;
+  right: 40%;
+  top: calc(100% + 0.5cqw);
+  height: 2.4cqw;
+  background: linear-gradient(#2a2c52, #0b0c18);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+}
+
+.dev-laptop {
+  z-index: 2;
+  left: 2%;
+  top: 50%;
+  width: 37%;
+  aspect-ratio: 16 / 10;
+  border-width: 0.7cqw 0.7cqw 1.1cqw;
+  border-radius: 1.1cqw 1.1cqw 0 0;
+  transform: translateX(calc((1 - var(--d1)) * -70vw));
+}
+
+.dev-laptop::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: calc(100% + 1.1cqw);
+  height: 1.4cqw;
+  border-radius: 0 0 1.4cqw 1.4cqw;
+  background: linear-gradient(#55577c, #1a1b33 55%, #0b0c18);
+}
+
+.dev-tablet {
+  z-index: 2;
+  left: 63%;
+  top: 57%;
+  width: 22%;
+  aspect-ratio: 4 / 3;
+  border-width: 0.9cqw;
+  border-radius: 1.6cqw;
+  transform: translateX(calc((1 - var(--d2)) * 60vw));
+}
+
+.dev-phone {
+  z-index: 3;
+  left: 87%;
+  top: 51%;
+  width: 10%;
+  aspect-ratio: 9 / 19;
+  border-width: 0.6cqw;
+  border-radius: 1.6cqw;
+  transform: translateX(calc((1 - var(--d3)) * 50vw));
+}
+
+/* Portrait screens: the line-up uses the full width; the TV starts as wide as the screen, not as tall */
+@media (max-aspect-ratio: 4/5) {
+  .screens-stage {
+    --box: 94vw;
+    --fill: 1.8;
+  }
+}

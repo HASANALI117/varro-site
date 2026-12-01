@@ -1,0 +1,123 @@
+/* The Varro app mock-up inside each device, sized from its screen (a size container) */
+.ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  padding: 1.1em 1.4em;
+  background:
+    radial-gradient(ellipse 70% 55% at 80% 0%, rgba(121, 84, 199, 0.4), rgba(12, 13, 27, 0) 70%), var(--ink);
+  font-size: 2.3cqw;
+  line-height: 1.2;
+}
+
+.ui-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.2em;
+}
+
+/* The folded V from the logo (same shape as the ticker separator) */
+.ui-v {
+  flex: none;
+  width: 1.5em;
+  aspect-ratio: 770 / 670;
+  background: linear-gradient(#4061cc, #df40bc 45%, #ff609e 75%, #ffb347);
+  clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 56%, 50% 100%, 0 56%);
+}
+
+.ui-top b {
+  margin: 0 auto 0 -0.6em;
+  font-family: var(--display);
+  font-size: 1.4em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ui-top span {
+  width: 3.4em;
+  height: 0.5em;
+  border-radius: 1em;
+  background: rgba(204, 194, 245, 0.3);
+}
+
+.ui-me {
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pink), var(--gold));
+}
+
+.ui-feature {
+  display: flex;
+  flex: 0 0 44%;
+  align-items: flex-end;
+  padding: 1.2em 1.5em;
+  border-radius: 0.9em;
+  background:
+    linear-gradient(90deg, rgba(12, 13, 27, 0.75), rgba(12, 13, 27, 0) 65%),
+    url('../../assets/art/hero.jpg') 50% 70% / cover,
+    var(--panel);
+}
+
+.ui-feature b {
+  display: block;
+  font-family: var(--display);
+  font-size: 2.6em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.ui-play {
+  display: inline-block;
+  margin-top: 0.7em;
+  padding: 0.35em 1.3em;
+  border-radius: 2em;
+  background: var(--pink);
+  color: var(--ink);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.ui-label {
+  flex: none;
+  margin: 0;
+  color: var(--lavender);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.ui-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.8em;
+}
+
+/* Per device */
+.ui.tablet {
+  font-size: 3cqw;
+}
+
+.tablet .ui-row {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.ui.phone {
+  padding: 2.4em 1em 1em;
+  font-size: 6.6cqw;
+}
+
+.phone .ui-top span {
+  display: none;
+}
+
+.phone .ui-feature {
+  flex-basis: 32%;
+  padding: 1em;
+}
+
+.phone .ui-row {
+  grid-template-columns: repeat(3, 1fr);
+}
