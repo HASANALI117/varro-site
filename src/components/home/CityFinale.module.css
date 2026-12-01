@@ -1,0 +1,77 @@
+/* Dusk city: an inset photo opens to full-bleed, then the closing line */
+
+.city {
+  --p: 1;
+  position: relative;
+}
+
+:global(.motion) .city {
+  --p: 0;
+  height: 240vh;
+}
+
+.city-stage {
+  --o: clamp(0, var(--p) / 0.45, 1); /* the frame opens */
+  --a: clamp(0, (var(--p) - 0.55) / 0.12, 1); /* buttons */
+
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  overflow: clip;
+  text-align: center;
+}
+
+.city-frame {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc((1 - var(--o)) * 18vh) calc((1 - var(--o)) * 20vw) round calc((1 - var(--o)) * 32px));
+}
+
+.city-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* pushes in while the frame opens, then drifts along the harbour */
+  transform: scale(calc(1.32 - var(--o) * 0.2)) translateX(calc((0.5 - var(--p)) * 5%));
+}
+
+.city-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgba(12, 13, 27, 0.6), rgba(12, 13, 27, 0) 75%),
+    linear-gradient(rgba(12, 13, 27, 0.55), rgba(12, 13, 27, 0) 28%, rgba(12, 13, 27, 0) 70%, var(--ink));
+  opacity: var(--o);
+}
+
+.city-copy {
+  position: relative;
+  padding: 0 24px;
+}
+
+.city-copy h2 {
+  margin: 0;
+  font-size: clamp(3.4rem, 11vw, 10.5rem);
+  line-height: 0.86;
+  text-shadow: 0 4px 40px rgba(12, 13, 27, 0.45);
+}
+
+.city-copy :global(.line) {
+  --l: clamp(0, (var(--p) - 0.32 - var(--i) * 0.06) / 0.16, 1);
+}
+
+.city-copy :global(.actions) {
+  justify-content: center;
+  margin-top: 36px;
+  opacity: var(--a);
+  transform: translateY(calc((1 - var(--a)) * 24px));
+}
+
+/* The buttons stay out of the tab order while invisible (<Motion /> toggles .on at data-on) */
+:global(.motion) .city:not(:global(.on)) :global(.actions) {
+  visibility: hidden;
+}
