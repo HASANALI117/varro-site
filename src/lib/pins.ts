@@ -19,6 +19,8 @@ export async function createPin(db: Db, serverId: string, serverName: string, no
   // Codes must be unique among open PINs; with ~1M codes a clash is rare, so a few retries suffice
   for (let i = 0; i < 5 && (await db.query.pin.findFirst({ where: openPin(code, now) })); i++)
     code = makeCode();
+  if (await db.query.pin.findFirst({ where: openPin(code, now) }))
+    throw new Error('Could not find a free PIN code');
   const row = {
     id: crypto.randomUUID(),
     code,
@@ -41,12 +43,19 @@ export async function pinStatus(db: Db, id: string, now = new Date()) {
 export async function claimPin(db: Db, code: string, userId: string, now = new Date()) {
   const row = await db.query.pin.findFirst({ where: openPin(code.trim().toUpperCase(), now) });
   if (!row) return null;
-  await db.transaction(async (tx) => {
-    await tx.update(pin).set({ claimedBy: userId, claimedAt: now }).where(eq(pin.id, row.id));
+  const won = await db.transaction(async (tx) => {
+    const claimed = await tx
+      .update(pin)
+      .set({ claimedBy: userId, claimedAt: now })
+      .where(and(eq(pin.id, row.id), isNull(pin.claimedAt)))
+      .returning({ id: pin.id });
+    if (claimed.length === 0) return false;
     await tx
       .insert(server)
       .values({ id: row.serverId, userId, name: row.serverName, linkedAt: now })
       .onConflictDoUpdate({ target: server.id, set: { userId, name: row.serverName, linkedAt: now } });
+    return true;
   });
+  if (!won) return null;
   return { serverName: row.serverName };
 }
