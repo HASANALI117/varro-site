@@ -52,11 +52,37 @@ Keep the password out of the command line, where it ends up in your shell histor
 
 The team's demo account is listed in `brand/test-accounts.md` in the project folder, not in this repo.
 
+## Homepage art
+
+**Real film posters.** The library wall and the app mock-ups show made-up posters until you fetch real ones:
+
+1. Get a free API key at <https://www.themoviedb.org> (Settings, then API) and add `TMDB_API_KEY=...` to `.env.local`.
+2. Run `npm run posters`. It saves a poster for each film in `src/data/films.ts` to `public/posters`.
+3. Restart the site.
+
+`public/posters` is not in git: the artwork belongs to the studios. With posters in place, the footer shows the notice
+TMDB asks for. Edit `src/data/films.ts` to change the films.
+
+**The hero photo in two layers.** The palms move in front of the sky, so the hero photo is cut into
+`src/assets/art/hero-back.jpg` and two `hero-palm-*.webp` files. To redo the cut after replacing the photo
+(Python with OpenCV, NumPy and Pillow):
+
+```bash
+python scripts/plates/cut.py path/to/hero.png tmp/plates
+python scripts/plates/check.py path/to/hero.png tmp/plates   # how clean is the cut?
+python scripts/plates/export.py tmp/plates src/assets/art    # prints the palm widths for Hero.module.css
+```
+
+The cut expects the same kind of picture: dark palms at the left and right edges against a brighter sky.
+
+**How fast scenes follow the scroll** is one number, `GLIDE` in `src/components/home/Motion.tsx`.
+
 ## Scripts
 
 | Script                               | What it does                                                          |
 | ------------------------------------ | --------------------------------------------------------------------- |
 | `npm run dev`                        | Development server on port 4000                                       |
+| `npm run posters`                    | Fetch real film posters from TMDB (needs `TMDB_API_KEY`)              |
 | `npm run build` / `npm start`        | Production build, served on port 4000                                 |
 | `npm run lint`                       | ESLint                                                                |
 | `npm run typecheck`                  | Route types and `tsc`                                                 |
