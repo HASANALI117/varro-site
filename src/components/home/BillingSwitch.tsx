@@ -13,18 +13,18 @@ const BILLINGS: [Billing, string][] = [
   ['lifetime', 'Lifetime'],
 ];
 
+// `in` is added to [data-reveal] elements outside React, so their className must stay static.
 /** The billing period switch and the three plan cards it prices. */
 export default function BillingSwitch() {
   const [billing, setBilling] = useState<Billing>('monthly');
   return (
     <>
-      <div className={styles.billing} data-reveal role="radiogroup" aria-label="Billing period">
+      <div className={styles.billing} data-reveal role="group" aria-label="Billing period">
         {BILLINGS.map(([id, label]) => (
           <button
             key={id}
             type="button"
-            role="radio"
-            aria-checked={billing === id}
+            aria-pressed={billing === id}
             onClick={() => setBilling(id)}
           >
             {label}
@@ -56,7 +56,7 @@ function PlanCard({ product: p, billing }: { product: Product; billing: Billing 
     );
   } else if (price === undefined) {
     button = (
-      <button className={btn} disabled>
+      <button type="button" className={btn} disabled>
         Monthly or yearly only
       </button>
     );

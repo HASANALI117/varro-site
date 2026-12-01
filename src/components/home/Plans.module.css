@@ -21,7 +21,7 @@
   cursor: pointer;
 }
 
-.billing button[aria-checked='true'] {
+.billing button[aria-pressed='true'] {
   background: var(--panel-2);
   color: #fff;
 }

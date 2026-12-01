@@ -70,7 +70,7 @@ export default function Hero() {
             <a className={buttons.btn} href="#plans">
               See plans
             </a>
-            <a className={`${buttons.btn} ${buttons['btn-ghost']}`} href={process.env.NEXT_PUBLIC_APP_URL}>
+            <a className={`${buttons.btn} ${buttons['btn-ghost']}`} href={process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:8096/web/'}>
               Open Varro
             </a>
           </div>
