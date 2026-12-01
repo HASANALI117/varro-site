@@ -95,6 +95,12 @@
   gap: 0.8em;
 }
 
+/* No poster shadows in here: at this size they cannot be seen, but the TV is redrawn on every frame while it
+   shrinks, and seven wide blurs made that a third slower. Two classes, so it wins over the poster's own rule. */
+.ui .ui-row > * {
+  box-shadow: none;
+}
+
 /* Per device */
 .ui.tablet {
   font-size: 3cqw;

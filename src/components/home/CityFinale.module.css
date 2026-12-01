@@ -46,6 +46,9 @@
 
   /* pushes in while the frame opens, then drifts along the harbour */
   transform: scale(calc(1.32 - var(--oe) * 0.2)) translateX(calc((0.5 - var(--p)) * 5%));
+
+  /* its own layer: the photo and its lights are drawn once and then only moved */
+  will-change: transform;
 }
 
 /* Lit windows (their places are the box-shadows, from src/data/cityLights.ts). Invisible until they twinkle. */
