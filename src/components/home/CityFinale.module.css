@@ -13,6 +13,8 @@
 .city-stage {
   --o: clamp(0, var(--p) / 0.45, 1); /* the frame opens */
   --a: clamp(0, (var(--p) - 0.55) / 0.12, 1); /* buttons */
+  --oe: calc(var(--o) * var(--o) * (3 - 2 * var(--o))); /* eases in and out */
+  --ae: calc(1 - pow(1 - var(--a), 3)); /* arrives and settles */
 
   position: sticky;
   top: 0;
@@ -26,16 +28,101 @@
 .city-frame {
   position: absolute;
   inset: 0;
-  clip-path: inset(calc((1 - var(--o)) * 18vh) calc((1 - var(--o)) * 20vw) round calc((1 - var(--o)) * 32px));
+  clip-path: inset(
+    calc((1 - var(--oe)) * 18vh) calc((1 - var(--oe)) * 20vw) round calc((1 - var(--oe)) * 32px)
+  );
 }
 
-.city-frame > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* A box with the photo's shape that always covers the stage (what object-fit: cover does), so the lights placed
+   inside it stay on their windows at any screen shape. Its own size is what cqw and cqh measure. */
+.city-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 200vh);
+  aspect-ratio: 1774 / 887;
+  translate: -50% -50%;
+  container-type: size;
 
   /* pushes in while the frame opens, then drifts along the harbour */
-  transform: scale(calc(1.32 - var(--o) * 0.2)) translateX(calc((0.5 - var(--p)) * 5%));
+  transform: scale(calc(1.32 - var(--oe) * 0.2)) translateX(calc((0.5 - var(--p)) * 5%));
+}
+
+/* Lit windows (their places are the box-shadows, from src/data/cityLights.ts). Invisible until they twinkle. */
+.lights {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* The helicopter's light (84.4% across, 29.1% down the photo) */
+.beacon {
+  position: absolute;
+  left: 84.4%;
+  top: 29.1%;
+  width: 0.35cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff6b7e;
+  box-shadow: 0 0 0.6cqw 0.2cqw rgba(255, 107, 126, 0.7);
+  opacity: 0;
+}
+
+/* Glints on the harbour (<Glints />) */
+.glints {
+  left: 26%;
+  top: 69%;
+  width: 74%;
+  height: 31%;
+  opacity: 0.45;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 30%),
+    linear-gradient(transparent, #000 22%, #000 82%, transparent);
+  mask-composite: intersect;
+}
+
+/* Idle life while the city is on screen (<Motion /> sets .live): each group of windows at its own pace */
+:global(.motion) .city:global(.live) .lights {
+  animation: twinkle calc(2.9s + var(--g) * 0.9s) calc(var(--g) * -1.3s) ease-in-out infinite;
+}
+
+:global(.motion) .city:global(.live) .beacon {
+  animation: blink 1.7s steps(1) infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  22% {
+    opacity: 0.85;
+  }
+
+  45% {
+    opacity: 0.15;
+  }
+
+  68% {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  8%,
+  16% {
+    opacity: 1;
+  }
 }
 
 .city-frame::after {
@@ -45,7 +132,7 @@
   background:
     radial-gradient(ellipse 55% 45% at 50% 50%, rgba(12, 13, 27, 0.6), rgba(12, 13, 27, 0) 75%),
     linear-gradient(rgba(12, 13, 27, 0.55), rgba(12, 13, 27, 0) 28%, rgba(12, 13, 27, 0) 70%, var(--ink));
-  opacity: var(--o);
+  opacity: var(--oe);
 }
 
 .city-copy {
@@ -68,7 +155,7 @@
   justify-content: center;
   margin-top: 36px;
   opacity: var(--a);
-  transform: translateY(calc((1 - var(--a)) * 24px));
+  transform: translateY(calc((1 - var(--ae)) * 24px));
 }
 
 /* The buttons stay out of the tab order while invisible (<Motion /> toggles .on at data-on) */
