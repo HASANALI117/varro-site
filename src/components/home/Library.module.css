@@ -1,4 +1,5 @@
-/* Library wall: tilted posters, columns drifting in opposite directions */
+/* Library wall: tilted posters, columns drifting in opposite directions.
+   --p runs over the section's whole pass through the screen; --tx and --ty follow the mouse (-1..1). */
 
 .library {
   --p: 0.5;
@@ -20,7 +21,10 @@
   top: 50%;
   display: flex;
   gap: 1.5vw;
-  transform: translate(-50%, -50%) perspective(1600px) rotateX(24deg) rotateZ(-11deg) scale(1.2);
+
+  /* leans a few degrees towards the mouse */
+  transform: translate(-50%, -50%) perspective(1600px) rotateX(calc(24deg - var(--ty, 0) * 2.5deg))
+    rotateZ(calc(-11deg + var(--tx, 0) * 1.5deg)) scale(1.2);
 }
 
 .wall-col {
@@ -28,11 +32,38 @@
   flex-direction: column;
   gap: 1.5vw;
   width: 12vw;
-  transform: translateY(calc((var(--p) - 0.5) * 40vh));
+  transform: translateY(calc((var(--p) - 0.5) * 48vh));
+
+  /* its own layer: the posters are drawn once and then only moved, instead of redrawn on every frame */
+  will-change: transform;
 }
 
 .wall-col:nth-child(even) {
-  transform: translateY(calc((0.5 - var(--p)) * 40vh - 9vw));
+  transform: translateY(calc((0.5 - var(--p)) * 48vh - 9vw));
+}
+
+/* Idle drift while the wall is on screen, each column at its own pace */
+:global(.motion) .library:global(.live) .wall-col {
+  animation: bob 9s ease-in-out infinite alternate;
+}
+
+:global(.motion) .library:global(.live) .wall-col:nth-child(even) {
+  animation-duration: 11s;
+  animation-direction: alternate-reverse;
+}
+
+:global(.motion) .library:global(.live) .wall-col:nth-child(3n) {
+  animation-duration: 13s;
+}
+
+@keyframes bob {
+  from {
+    translate: 0 -1.1vw;
+  }
+
+  to {
+    translate: 0 1.1vw;
+  }
 }
 
 /* Fades the wall into the page and darkens it behind the title */

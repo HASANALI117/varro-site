@@ -6,10 +6,10 @@ import Poster from './Poster';
 // Eight columns of six posters
 const WALL = posters(7, 48);
 
-/** Library wall: tilted posters, columns drifting in opposite directions. */
+/** Library wall: tilted posters, columns drifting in opposite directions; it leans a little towards the mouse. */
 export default function Library() {
   return (
-    <section className={`${styles.library} bleed`} data-scene aria-labelledby="libraryTitle">
+    <section className={`${styles.library} bleed`} data-scene="pass" data-tilt aria-labelledby="libraryTitle">
       <div className={styles.wall} aria-hidden="true">
         {Array.from({ length: 8 }, (_, c) => (
           <div key={c} className={styles['wall-col']}>
