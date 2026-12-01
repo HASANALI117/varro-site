@@ -4,6 +4,8 @@ const PORT = 3100;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // HTML report in playwright-report/ on CI, kept as an artifact when a run fails
+  reporter: process.env.CI ? [['dot'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
