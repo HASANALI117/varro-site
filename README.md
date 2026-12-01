@@ -96,3 +96,9 @@ Servers are unlinked from the account page.
 - **Enforcement:** features are checked in the app only, and a server Id can be faked. Real enforcement would
   need a signed entitlement checked by the server.
 - **Abuse protection:** no rate limiting on the PIN routes beyond the 10-minute expiry.
+- **Site address:** the Varro app has `http://localhost:4000` built in, so plans only work in a browser on the
+  machine running this site. Hosting the site and changing `VARRO_SITE_URL` in
+  `jellyfin-web/src/utils/premium.ts` lifts this.
+- **Linking:** anyone who knows a server's Id can link that server to their own account.
+- **Migrations:** `npm run db:migrate` reads `DATABASE_URL` from the shell, not from `.env.local` (unset, it uses
+  `file:local.db`).
