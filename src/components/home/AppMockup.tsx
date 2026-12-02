@@ -1,6 +1,8 @@
-import { pickPosters } from '@/data/films';
+import Image from 'next/image';
+
+import { FEATURED, pickPosters } from '@/data/films';
 import { posters } from '@/data/posters';
-import { filmPosters } from '@/lib/films';
+import { featuredBackdrop, filmPosters } from '@/lib/films';
 
 import styles from './AppMockup.module.css';
 import Poster from './Poster';
@@ -11,19 +13,27 @@ const ROW = posters(5, 7);
 /** The Varro app home screen, sized from the device screen it sits in. */
 export default function AppMockup({ device }: { device: 'tv' | 'laptop' | 'tablet' | 'phone' }) {
   const real = pickPosters(filmPosters(), ROW.length);
+  // a real featured film only alongside the real posters, so the TMDB credit in the footer covers it too
+  const backdrop = real.length ? featuredBackdrop() : undefined;
   return (
     <div className={`${styles.ui} ${styles[device] ?? ''}`}>
       <div className={styles['ui-top']}>
         <i className={styles['ui-v']} />
         <b>Varro</b>
-        <span />
-        <span />
-        <span />
+        <span className={styles.on}>Home</span>
+        <span>Movies</span>
+        <span>Shows</span>
         <i className={styles['ui-me']} />
       </div>
       <div className={styles['ui-feature']}>
+        {backdrop && <Image src={backdrop} alt="" fill sizes="(max-width: 700px) 100vw, 80vw" />}
         <div>
-          <b>Neon Tide</b>
+          <b>{backdrop ? FEATURED.title : 'Neon Tide'}</b>
+          {backdrop && (
+            <small>
+              {FEATURED.year} &middot; {FEATURED.genre} &middot; {FEATURED.runtime}
+            </small>
+          )}
           <span className={styles['ui-play']}>Play</span>
         </div>
       </div>

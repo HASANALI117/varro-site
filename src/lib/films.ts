@@ -3,7 +3,7 @@ import 'server-only';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { FILMS, posterFile } from '@/data/films';
+import { backdropFile, FEATURED, FILMS, posterFile } from '@/data/films';
 
 let found: string[] | undefined;
 
@@ -17,4 +17,10 @@ export function filmPosters(): string[] {
     .filter((file) => existsSync(path.join(process.cwd(), 'public', 'posters', file)))
     .map((file) => `/posters/${file}`);
   return found;
+}
+
+/** The featured film's backdrop (FEATURED in src/data/films.ts) as a URL, once `npm run posters` has fetched it. */
+export function featuredBackdrop(): string | undefined {
+  const file = backdropFile(FEATURED.title, FEATURED.year);
+  return existsSync(path.join(process.cwd(), 'public', 'posters', file)) ? `/posters/${file}` : undefined;
 }

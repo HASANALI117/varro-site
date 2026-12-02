@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { FILMS, posterFile } from '../src/data/films';
+import { backdropFile, FEATURED, FILMS, posterFile } from '../src/data/films';
 
 /**
  * Downloads a poster for every film in src/data/films.ts from TMDB into public/posters, which is not in git:
- * the artwork belongs to the studios, so the repo only keeps the list of titles. Films already downloaded are
- * skipped. Needs TMDB_API_KEY in .env.local (`npm run posters` loads that file): a v3 API key or a v4 read
- * access token.
+ * the artwork belongs to the studios, so the repo only keeps the list of titles. Also the backdrop of the film
+ * the app mock-ups feature. Files already downloaded are skipped. Needs TMDB_API_KEY in .env.local
+ * (`npm run posters` loads that file): a v3 API key or a v4 read access token.
  */
 const key = process.env.TMDB_API_KEY;
 const DIR = path.join(process.cwd(), 'public', 'posters');
@@ -21,7 +21,20 @@ async function tmdb(pathname: string, params: Record<string, string>) {
   const res = await fetch(url, { headers: bearer ? { Authorization: `Bearer ${key}` } : {} });
   if (res.status === 401) throw new Error('TMDB did not accept TMDB_API_KEY');
   if (!res.ok) throw new Error(`TMDB answered ${res.status} for ${pathname}`);
-  return res.json() as Promise<{ results?: { poster_path?: string | null }[] }>;
+  return res.json() as Promise<{
+    results?: { poster_path?: string | null; backdrop_path?: string | null }[];
+  }>;
+}
+
+/** Saves one image, under another name first: a run that is cut off must not leave half a file that the next
+ *  run skips. */
+async function save(url: string, file: string) {
+  const res = await fetch(url);
+  if (res.ok) {
+    writeFileSync(`${file}.part`, Buffer.from(await res.arrayBuffer()));
+    renameSync(`${file}.part`, file);
+  }
+  return res;
 }
 
 async function main() {
@@ -41,16 +54,23 @@ async function main() {
       console.warn(`No poster found for ${title} (${year})`);
       continue;
     }
-    const image = await fetch(`https://image.tmdb.org/t/p/w342${poster}`);
+    const image = await save(`https://image.tmdb.org/t/p/w342${poster}`, file);
     if (!image.ok) {
       console.warn(`Could not download the poster for ${title} (${image.status})`);
       continue;
     }
-    // under another name first: a run that is cut off must not leave half a poster that the next run skips
-    writeFileSync(`${file}.part`, Buffer.from(await image.arrayBuffer()));
-    renameSync(`${file}.part`, file);
     have++;
     console.log(`${title} (${year})`);
+  }
+
+  const { title, year } = FEATURED;
+  const backdrop = path.join(DIR, backdropFile(title, year));
+  if (!existsSync(backdrop)) {
+    const found = await tmdb('/search/movie', { query: title, year: String(year), include_adult: 'false' });
+    const image = found.results?.find((r) => r.backdrop_path)?.backdrop_path;
+    if (image && (await save(`https://image.tmdb.org/t/p/w1280${image}`, backdrop)).ok)
+      console.log(`Backdrop: ${title} (${year})`);
+    else console.warn(`No backdrop for ${title} (${year}): the app mock-ups keep the made-up film`);
   }
   console.log(`${have} of ${FILMS.length} posters in public/posters. Restart the site to show them.`);
 }

@@ -73,3 +73,12 @@ export const posterFile = (title: string, year: number) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')}-${year}.jpg`;
+
+/**
+ * The film the app mock-ups feature, over its TMDB backdrop (fetched with the posters). Genre and running time
+ * as TMDB lists them.
+ */
+export const FEATURED = { title: 'La La Land', year: 2016, genre: 'Romance', runtime: '2h 9m' };
+
+/** File name of a film's backdrop in public/posters; the underscore keeps it apart from every poster's. */
+export const backdropFile = (title: string, year: number) => `backdrop_${posterFile(title, year)}`;

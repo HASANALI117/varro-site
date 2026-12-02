@@ -13,8 +13,8 @@ export default function Footer() {
       {/* the notice TMDB asks for, whenever its posters are on the homepage */}
       {pickPosters(filmPosters(), 1).length > 0 && (
         <p>
-          Film posters come from TMDB and belong to their owners. This product uses the TMDB API but is not
-          endorsed or certified by TMDB.
+          Film posters and images come from TMDB and belong to their owners. This product uses the TMDB API
+          but is not endorsed or certified by TMDB.
         </p>
       )}
     </footer>

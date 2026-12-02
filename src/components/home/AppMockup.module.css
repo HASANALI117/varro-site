@@ -37,10 +37,13 @@
 }
 
 .ui-top span {
-  width: 3.4em;
-  height: 0.5em;
-  border-radius: 1em;
-  background: rgba(204, 194, 245, 0.3);
+  color: rgba(204, 194, 245, 0.7);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.ui-top .on {
+  color: #fff;
 }
 
 .ui-me {
@@ -50,16 +53,43 @@
   background: linear-gradient(135deg, var(--pink), var(--gold));
 }
 
+/* The featured film: the real one's backdrop over the made-up one's photo, then a shade for the title */
 .ui-feature {
+  position: relative;
   display: flex;
   flex: 0 0 44%;
   align-items: flex-end;
   padding: 1.2em 1.5em;
+  overflow: hidden;
   border-radius: 0.9em;
   background:
-    linear-gradient(90deg, rgba(12, 13, 27, 0.75), rgba(12, 13, 27, 0) 65%),
     url('../../assets/art/hero.jpg') 50% 70% / cover,
     var(--panel);
+}
+
+.ui-feature img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.ui-feature::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(12, 13, 27, 0.75), rgba(12, 13, 27, 0) 65%);
+}
+
+.ui-feature > div {
+  position: relative;
+  z-index: 1;
+}
+
+.ui-feature small {
+  display: block;
+  margin-top: 0.5em;
+  color: var(--lavender);
+  font-size: 0.8em;
+  font-weight: 700;
 }
 
 .ui-feature b {
@@ -115,7 +145,8 @@
   font-size: 6.6cqw;
 }
 
-.phone .ui-top span {
+.phone .ui-top span,
+.phone .ui-feature small {
   display: none;
 }
 

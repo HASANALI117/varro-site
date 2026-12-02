@@ -58,7 +58,8 @@ The team's demo account is listed in `brand/test-accounts.md` in the project fol
 **Real film posters.** The library wall and the app mock-ups show made-up posters until you fetch real ones:
 
 1. Get a free API key at <https://www.themoviedb.org> (Settings, then API) and add `TMDB_API_KEY=...` to `.env.local`.
-2. Run `npm run posters`. It saves a poster for each film in `src/data/films.ts` to `public/posters`.
+2. Run `npm run posters`. It saves a poster for each film in `src/data/films.ts` to `public/posters`, and the
+   backdrop of the film the app mock-ups feature (`FEATURED` in the same file).
 3. Restart the site.
 
 `public/posters` is not in git: the artwork belongs to the studios. With posters in place, the footer shows the notice
