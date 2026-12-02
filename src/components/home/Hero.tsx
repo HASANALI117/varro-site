@@ -10,6 +10,10 @@ import styles from './Hero.module.css';
 
 const v = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
+/** The folded V of the logo, and the box around it that the window and its edge light share */
+const V = 'M10 10 L395 307 780 10 V385 L395 680 10 385 Z';
+const V_BOX = '-300 -135 1390 1210';
+
 /**
  * "Through the V": the camera flies through a V-shaped window into the bay, VARRO rises behind the palms and
  * splits, the headline slides in. The bay is the hero photo cut into two depths (sky and sea; the two palms),
@@ -63,29 +67,61 @@ export default function Hero() {
         <div className={styles['v-zoom']} aria-hidden="true">
           <svg
             className={styles['v-window']}
-            viewBox="-300 -135 1390 1210"
+            viewBox={V_BOX}
             preserveAspectRatio="xMidYMid meet"
             focusable="false"
           >
-            <defs>
-              <linearGradient id="vLine" x1="0" y1="0" x2="0.2" y2="1">
-                <stop offset="0" stopColor="#4061cc" />
-                <stop offset=".45" stopColor="#df40bc" />
-                <stop offset=".75" stopColor="#ff609e" />
-                <stop offset="1" stopColor="#ffb347" />
-              </linearGradient>
-            </defs>
             <path
               className={styles['v-ink']}
               fillRule="evenodd"
-              d="M-30000 -30000H30790V30690H-30000Z M10 10 L395 307 780 10 V385 L395 680 10 385 Z"
-            />
-            <path
-              className={styles['v-line']}
-              pathLength={1}
-              d="M395 307 L780 10 V385 L395 680 10 385 V10 Z"
+              d={`M-30000 -30000H30790V30690H-30000Z ${V}`}
             />
           </svg>
+          {/* The edge light of the Varro logo: the V lit from behind, a hot rim with a halo outside it, pink on
+              the left and peach on the right. A layer of its own, so the zoom only scales it and the blur is
+              drawn once. Three boxes, one job each: this one follows the scroll, .v-wipe lights it from the top
+              down on load, .v-glow breathes. */}
+          <div className={`${styles['v-window']} ${styles['v-light']}`}>
+            <div className={styles['v-wipe']}>
+              <svg
+                className={styles['v-glow']}
+                viewBox={V_BOX}
+                preserveAspectRatio="xMidYMid meet"
+                focusable="false"
+              >
+                <defs>
+                  <linearGradient id="vHalo" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="780" y2="0">
+                    <stop offset="0" stopColor="#ff4fd8" />
+                    <stop offset=".5" stopColor="#ff6aa6" />
+                    <stop offset="1" stopColor="#ffa35c" />
+                  </linearGradient>
+                  <linearGradient id="vRim" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="780" y2="0">
+                    <stop offset="0" stopColor="#ffd3f7" />
+                    <stop offset="1" stopColor="#ffe5cc" />
+                  </linearGradient>
+                  {/* a bright glow close to the edge over a wide, soft one */}
+                  <filter id="vBloom" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="near" />
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="30" />
+                    <feComponentTransfer result="far">
+                      <feFuncA type="linear" slope="2.4" />
+                    </feComponentTransfer>
+                    <feMerge>
+                      <feMergeNode in="far" />
+                      <feMergeNode in="near" />
+                    </feMerge>
+                  </filter>
+                  {/* the halo only spills outwards, onto the ink, as light from behind a solid shape does */}
+                  <mask id="vOutside" maskUnits="userSpaceOnUse" x="-300" y="-135" width="1390" height="1210">
+                    <rect x="-300" y="-135" width="1390" height="1210" fill="#fff" />
+                    <path d={V} />
+                  </mask>
+                </defs>
+                <path className={styles['v-halo']} d={V} filter="url(#vBloom)" mask="url(#vOutside)" />
+                <path className={styles['v-rim']} d={V} />
+              </svg>
+            </div>
+          </div>
         </div>
 
         <div className={styles['hero-copy']}>
