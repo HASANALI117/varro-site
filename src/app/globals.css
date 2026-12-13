@@ -35,6 +35,10 @@
 
 html {
   scroll-padding-top: 80px;
+  scrollbar-width: none; /* no page scrollbar; the page still scrolls */
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 
 /* Section links scroll smoothly, but only once the page has loaded (the head script adds .ready): before that,

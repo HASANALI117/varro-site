@@ -3,9 +3,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 /**
- * How long, in seconds, a scene takes to close most of the gap to the scroll position.
- * A mouse wheel moves the page in steps; with this the scenes keep gliding between steps and settle softly.
- * 0 locks every scene to the scroll position again.
+ * How long, in seconds, the mouse tilt takes to close most of the gap to the pointer. 0 locks it to the pointer.
+ * Scroll-driven values (--p, --q) follow the scroll directly: SmoothScroll (Lenis) already eases it.
  */
 const GLIDE = 0.14;
 
@@ -24,8 +23,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  *   data-tilt           --tx and --ty, -1..1: where the mouse is on the screen, while the scene is on it
  *   data-on="0.55"      the class .on from that progress onwards
  *
- * Every one of these glides (see GLIDE), and a scene has the class .live while it is on screen.
- * No animation library. Scroll, resize and mouse listeners feed one requestAnimationFrame loop that
+ * --tx and --ty glide (see GLIDE), and a scene has the class .live while it is on screen.
+ * Scroll, resize and mouse listeners feed one requestAnimationFrame loop that
  * runs only while something is still gliding; CSS does the moving.
  */
 export default function Motion() {
@@ -75,15 +74,13 @@ export default function Motion() {
         // lets a scene run its idle loops (sway, shimmer) only while it is on screen
         const live = box.bottom > 0 && box.top < vh;
         if (live !== s.live) el.classList.toggle('live', (s.live = live));
-        // far-away scenes and the first frame jump: there is nothing to glide through off screen
-        const jump = s.p < 0 || box.bottom < -vh || box.top > 2 * vh;
 
         const pinned = box.height - vh;
         const pass = (vh - box.top) / (vh + box.height);
         const p = approach(
           s.p,
           clamp(pinned > 0 && el.dataset.scene !== 'pass' ? -box.top / pinned : pass),
-          jump,
+          true,
         );
         if (p !== s.p) {
           s.p = p;
@@ -97,7 +94,7 @@ export default function Motion() {
 
         if (el.dataset.stack !== undefined) {
           const over = scenes[i + 1]?.el === el.nextElementSibling ? boxes[i + 1] : undefined;
-          const q = approach(s.q, over ? clamp((box.bottom - over.top) / box.height) : 0, jump);
+          const q = approach(s.q, over ? clamp((box.bottom - over.top) / box.height) : 0, true);
           if (q !== s.q) el.style.setProperty('--q', (s.q = q).toFixed(4));
         }
 

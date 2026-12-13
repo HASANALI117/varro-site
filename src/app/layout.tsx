@@ -4,7 +4,9 @@ import localFont from 'next/font/local';
 import Motion from '@/components/home/Motion';
 import Footer from '@/components/ui/Footer';
 import Nav from '@/components/ui/Nav';
+import SmoothScroll from '@/components/ui/SmoothScroll';
 
+import 'lenis/dist/lenis.css';
 import './globals.css';
 
 const display = localFont({
@@ -52,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         {children}
         <Motion />
+        <SmoothScroll />
         <Footer />
       </body>
     </html>

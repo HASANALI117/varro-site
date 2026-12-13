@@ -99,7 +99,9 @@ A new photo also means new numbers in `Hero.module.css`: the palm widths the exp
 **The city's twinkling windows** are listed in `src/data/cityLights.ts`, found in the photo by
 `scripts/plates/city_lights.py` (see its first lines). Run it again if the city photo changes.
 
-**How fast scenes follow the scroll** is one number, `GLIDE` in `src/components/home/Motion.tsx`.
+**Smooth scrolling** is [Lenis](https://github.com/darkroomengineering/lenis), set up in
+`src/components/ui/SmoothScroll.tsx` (its `lerp` or `duration` options change the feel). The scenes follow the
+scroll directly; `GLIDE` in `src/components/home/Motion.tsx` only eases the mouse tilt.
 
 ## Scripts
 
