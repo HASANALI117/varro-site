@@ -30,7 +30,6 @@ export default function FeatureCards() {
             sizes="max(min(100vw, 1200px), min(132vh, 1280px))"
           />
           <div className={styles['card-body']}>
-            <span className="tag">{f.tag}</span>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
           </div>

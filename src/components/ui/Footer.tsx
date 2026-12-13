@@ -2,16 +2,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import logo from '@/assets/brand/icon-transparent.png';
-import { pickPosters } from '@/data/films';
-import { filmPosters } from '@/lib/films';
 
 import styles from './Footer.module.css';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:8096/web/';
 
 export default function Footer() {
-  const hasRealPosters = pickPosters(filmPosters(), 1).length > 0;
-
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -45,11 +41,6 @@ export default function Footer() {
 
       <div className={styles.bottom}>
         <p>&copy; {new Date().getFullYear()} Varro. All rights reserved.</p>
-        {hasRealPosters && (
-          <p className={styles.tmdb}>
-            Film posters and imagery provided by TMDB. Not endorsed or certified by TMDB.
-          </p>
-        )}
       </div>
     </footer>
   );

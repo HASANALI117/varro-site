@@ -93,7 +93,7 @@ export default function DownloadPage() {
             <h2>Varro Server for Windows</h2>
             <p className="muted">
               Runs quietly on the PC that holds your films, shows and home videos. Unzip it and open{' '}
-              <code>Varro.cmd</code> — no database setup or .NET installer needed.
+              <code>Varro.cmd</code> — no extra setup or installers needed.
             </p>
             <ul className={styles['check-list']}>
               <li>Automatic poster artwork and metadata matching</li>
@@ -118,9 +118,9 @@ export default function DownloadPage() {
               startup, such as <code>http://living-room:8096</code>.
             </p>
             <div className={styles.devices} aria-label="Supported devices">
-              <span>Smart TV Browser</span>
-              <span>iOS Safari</span>
-              <span>Android Chrome</span>
+              <span>Smart TV</span>
+              <span>iPhone &amp; iPad</span>
+              <span>Android</span>
               <span>Desktop Web</span>
             </div>
             <p className={styles.note}>

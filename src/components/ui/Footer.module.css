@@ -95,10 +95,6 @@
   margin: 0;
 }
 
-.tmdb {
-  color: rgba(204, 194, 245, 0.52);
-}
-
 @media (max-width: 760px) {
   .inner {
     grid-template-columns: 1fr 1fr;
