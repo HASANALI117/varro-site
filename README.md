@@ -7,10 +7,22 @@ The website for Varro, a personal media server built on Jellyfin. It has:
 - PIN linking: a home server running the Varro app links to an account, and then reads that account's plan
   from this site;
 - Sign in with Varro: the server's owner, and people they invite, sign in to the Varro app with their Varro
-  account, PIN-based (with the Varro Accounts plugin on the server, repo `varro-plugin`).
+  account, PIN-based (with the Varro Accounts plugin on the server).
 
 Built with Next.js 16 (App Router), better-auth, Drizzle and SQLite (libSQL). The design is in
-[`docs/design.md`](docs/design.md) and the build plan in [`docs/plan.md`](docs/plan.md).
+[`docs/design.md`](docs/design.md), and Sign in with Varro in [`docs/sign-in-design.md`](docs/sign-in-design.md).
+
+## The Varro repos
+
+| Repo                                                          | What it is                                                                                               |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [`varro-site`](https://github.com/HASANALI117/varro-site)     | This website: accounts, plans, PIN linking, Sign in with Varro                                           |
+| [`varro-web`](https://github.com/HASANALI117/varro-web)       | The Varro app: a rebranded fork of jellyfin-web 12.4 with the paywalls and the Sign in with Varro button |
+| [`varro-plugin`](https://github.com/HASANALI117/varro-plugin) | Varro Accounts, a Jellyfin plugin that turns a Sign in with Varro code into a Jellyfin session           |
+| [`jellyfin`](https://github.com/jellyfin/jellyfin)            | The server, unmodified, tag `v12.4`                                                                      |
+
+`scripts/package-server.ps1` expects them side by side in one folder (`jellyfin`, `varro-web`, `varro-plugin`,
+`varro-site`).
 
 ## Setup
 
@@ -53,17 +65,12 @@ npm run db:seed
 
 Keep the password out of the command line, where it ends up in your shell history.
 
-### Demo accounts
+### Trying it locally
 
-For trying the MVP on your own machine (localhost only, demo data, never used anywhere else). The two server accounts sign in to the Varro app at <http://localhost:8096/web/>; the website accounts sign in here. `npm run db:seed` creates Demo; create Guest and Stranger at `/signup` with these values, then invite Guest from Demo's `/account`.
-
-| Role                                   | Username            | Password                         |
-| -------------------------------------- | ------------------- | -------------------------------- |
-| Admin (server owner)                   | varro-admin         | REMOVED                     |
-| Free user                              | demo-free           | REMOVED                     |
-| Varro website (Demo)                   | demo@varro.test     | REMOVED |
-| Varro website (Guest, invited by Demo) | guest@varro.test    | REMOVED                 |
-| Varro website (Stranger, not invited)  | stranger@varro.test | REMOVED                 |
+Use your own accounts; none ship with the code. The Jellyfin startup wizard creates the server's first
+administrator. Website accounts come from `/signup` (or `npm run db:seed`, above). To try invites, create a
+second website account and invite it from the first account's `/account` page; any third account shows the
+"no access" refusal.
 
 ## Homepage art
 
@@ -154,7 +161,7 @@ server Id here and sign in to it as its administrator.
 
 ## Demo only
 
- Known limits:
+This is a demo MVP. Known limits:
 
 - **Payments:** checkout is a demo. No payment is taken; it just records a subscription.
 - **Account recovery:** no email verification or password reset.

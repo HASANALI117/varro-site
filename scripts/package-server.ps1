@@ -2,7 +2,7 @@
 # (Sign in with Varro) + ffmpeg + launcher.
 # Prereqs: .NET 10 SDK, the varro-web production build (npm run build:production), ffmpeg and ffprobe on PATH.
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent   # the workspace folder
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent   # folder holding jellyfin, varro-web, varro-plugin, varro-site
 $out = Join-Path (Split-Path $PSScriptRoot -Parent) 'out'
 $stage = Join-Path $out 'Varro-Server'
 if (-not (Test-Path "$root\varro-web\dist")) { throw "Missing $root\varro-web\dist: build varro-web first (npm run build:production)" }

@@ -1,7 +1,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 // Sign in with Varro, website side. The Varro app and its plugin are stood in for by the URL checks and
-// plain API calls; the real app is tested end to end in brand.
+// plain API calls; the real app is tested end to end separately.
 // A home server's Varro app; the browser never reaches it, a stand-in page answers instead
 const APP = 'http://varro-home.test:8096/web/';
 
