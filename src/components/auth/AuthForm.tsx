@@ -8,6 +8,8 @@ import forms from '@/components/ui/forms.module.css';
 import { authClient } from '@/lib/auth-client';
 import { safeNext } from '@/lib/safe-next';
 
+import styles from './AuthForm.module.css';
+
 const FAILED = 'Something went wrong. Try again.';
 const noop = () => () => {};
 /** False in the server HTML and until hydration, so the form can't be submitted before onSubmit exists. */
@@ -56,12 +58,12 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
       {mode === 'signup' && (
         <label>
           Name
-          <input name="name" autoComplete="name" required />
+          <input name="name" autoComplete="name" placeholder="Alex Mercer" required />
         </label>
       )}
       <label>
         Email
-        <input name="email" type="email" autoComplete="email" required />
+        <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
       </label>
       <label>
         Password
@@ -69,6 +71,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
           name="password"
           type="password"
           minLength={8}
+          placeholder="At least 8 characters"
           autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
           required
         />
@@ -78,13 +81,19 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
           {error}
         </p>
       )}
-      <button className={buttons.btn} disabled={busy || !hydrated}>
-        {mode === 'signup' ? 'Create account' : 'Sign in'}
+      <button className={`${buttons.btn} ${styles.submit}`} disabled={busy || !hydrated}>
+        {busy
+          ? mode === 'signup'
+            ? 'Creating account...'
+            : 'Signing in...'
+          : mode === 'signup'
+            ? 'Create account'
+            : 'Sign in'}
       </button>
-      <p className="muted">
+      <p className={styles.switch}>
         {mode === 'signup' ? (
           <>
-            Have an account? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
+            Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
           </>
         ) : (
           <>

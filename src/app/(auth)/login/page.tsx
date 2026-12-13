@@ -2,18 +2,16 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import AuthForm from '@/components/auth/AuthForm';
-import forms from '@/components/ui/forms.module.css';
+import AuthShell from '@/components/auth/AuthShell';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
 export default function LoginPage() {
   return (
-    <main className={forms.page}>
-      <p className="eyebrow">Varro account</p>
-      <h1>Sign in</h1>
+    <AuthShell mode="login">
       <Suspense>
         <AuthForm mode="login" />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

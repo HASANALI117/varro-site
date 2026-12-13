@@ -1,0 +1,24 @@
+.submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.switch {
+  margin: 8px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(204, 194, 245, 0.12);
+  color: var(--lavender);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.switch a {
+  color: var(--pink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.switch a:hover {
+  color: var(--pink-light);
+  text-decoration: underline;
+}

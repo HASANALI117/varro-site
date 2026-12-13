@@ -1,0 +1,141 @@
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 120px 24px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.form-card {
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgba(33, 37, 76, 0.96), rgba(20, 22, 44, 0.98));
+  border: 1px solid var(--border);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.45);
+}
+
+.form-card h1 {
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  margin-bottom: 12px;
+}
+
+.form-card > p.muted {
+  margin: 0 0 28px;
+}
+
+.guide-card {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.guide-art {
+  position: relative;
+  height: 185px;
+  overflow: hidden;
+}
+
+.guide-art img {
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.guide-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 13, 27, 0.2) 0%, var(--panel) 100%);
+}
+
+.guide-badge {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(12, 13, 27, 0.72);
+  border: 1px solid rgba(255, 178, 198, 0.35);
+  color: var(--pink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.guide-body {
+  padding: 8px 28px 28px;
+}
+
+.guide-body h2 {
+  margin-bottom: 18px;
+  font-size: 1.7rem;
+  color: var(--cream);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding-left: 38px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 178, 198, 0.16);
+  border: 1px solid rgba(255, 178, 198, 0.4);
+  color: var(--pink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.steps strong {
+  display: block;
+  color: #fff;
+  font-size: 0.96rem;
+}
+
+.steps span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+}
+
+.guide-foot {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(204, 194, 245, 0.14);
+  color: var(--lavender);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
