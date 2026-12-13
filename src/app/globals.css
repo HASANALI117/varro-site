@@ -3,6 +3,7 @@
    Page-wide rules only; components keep theirs in CSS Modules. */
 :root {
   --ink: #0c0d1b;
+  --ink-soft: #14162c;
   --panel: #21254c;
   --panel-2: #38365d;
   --plum: #4b2f54;
@@ -11,6 +12,15 @@
   --gold: #ffad36;
   --cream: #fff9cb;
   --lavender: #ccc2f5;
+  --border: rgba(204, 194, 245, 0.14);
+  --border-strong: rgba(204, 194, 245, 0.24);
+  --sunset-line: linear-gradient(
+    90deg,
+    rgba(121, 84, 199, 0.2),
+    rgba(255, 178, 198, 0.55) 45%,
+    rgba(255, 173, 54, 0.55) 75%,
+    rgba(121, 84, 199, 0.15)
+  );
   --display: var(--font-display), var(--font-sans), sans-serif;
 }
 
