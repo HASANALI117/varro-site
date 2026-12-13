@@ -1,12 +1,12 @@
 export type ProductId = 'free' | 'remote' | 'pass';
 export type PaidProduct = Exclude<ProductId, 'free'>;
-export type Billing = 'monthly' | 'yearly' | 'lifetime';
+export type Billing = 'monthly' | 'yearly';
 
 export interface Product {
   id: ProductId;
   name: string;
   featured?: boolean;
-  prices: Partial<Record<Billing, number>>;
+  prices: Record<Billing, number>;
   features: [text: string, included: boolean][];
 }
 
@@ -15,7 +15,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'free',
     name: 'Varro Free',
-    prices: { monthly: 0, yearly: 0, lifetime: 0 },
+    prices: { monthly: 0, yearly: 0 },
     features: [
       ['Stream your library on your home network', true],
       ['Unlimited libraries and family profiles', true],
@@ -43,7 +43,7 @@ export const PRODUCTS: Product[] = [
     id: 'pass',
     name: 'Varro Pass',
     featured: true,
-    prices: { monthly: 1.5, yearly: 15, lifetime: 60 },
+    prices: { monthly: 1.5, yearly: 15 },
     features: [
       ['Everything in Varro Free', true],
       ['Remote access when you are away from home', true],
@@ -58,12 +58,10 @@ export const PRODUCTS: Product[] = [
 export const PERIOD: Record<Billing, string> = {
   monthly: 'per month',
   yearly: 'per year',
-  lifetime: 'one-time payment',
 };
 export const NOTE: Record<Billing, string> = {
   monthly: 'Cancel anytime',
   yearly: 'Save 17% vs monthly',
-  lifetime: 'Pay once, keep it forever',
 };
 
 export const bhd = (amount: number) => `BHD ${amount.toFixed(3)}`;

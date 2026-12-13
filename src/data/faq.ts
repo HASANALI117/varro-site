@@ -14,6 +14,6 @@ export const FAQ: [question: string, answer: string][] = [
   ],
   [
     'Can I cancel?',
-    'Monthly and yearly plans can be cancelled at any time from your account on the Varro website. Lifetime is a one-time payment.',
+    'Monthly and yearly plans can be cancelled at any time from your account on the Varro website.',
   ],
 ];

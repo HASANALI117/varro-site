@@ -3,15 +3,14 @@ import { expect, test } from 'vitest';
 
 import { db } from '@/lib/db/client';
 import { server, subscription } from '@/lib/db/schema';
-import { activeSubscription, cancel, renewalDate, serverPlan, subscribe } from '@/lib/subscriptions';
+import { activeSubscription, cancel, Order, renewalDate, serverPlan, subscribe } from '@/lib/subscriptions';
 
 import { addUser } from './helpers';
 
 test('renewal dates follow the billing period', () => {
   const from = new Date('2026-01-15T10:00:00Z');
-  expect(renewalDate('monthly', from)?.toISOString()).toBe('2026-02-15T10:00:00.000Z');
-  expect(renewalDate('yearly', from)?.toISOString()).toBe('2027-01-15T10:00:00.000Z');
-  expect(renewalDate('lifetime', from)).toBeNull();
+  expect(renewalDate('monthly', from).toISOString()).toBe('2026-02-15T10:00:00.000Z');
+  expect(renewalDate('yearly', from).toISOString()).toBe('2027-01-15T10:00:00.000Z');
 });
 
 test('a new subscription replaces the active one', async () => {
@@ -24,9 +23,9 @@ test('a new subscription replaces the active one', async () => {
   expect(active?.receipt).toMatch(/^VR-[A-Z0-9]{8}$/);
 });
 
-test('refuses prices that do not exist', async () => {
-  const userId = await addUser();
-  await expect(subscribe(db, userId, 'remote', 'lifetime')).rejects.toThrow('No such plan');
+test('rejects unsupported billing periods', () => {
+  expect(Order.safeParse({ product: 'pass', billing: 'lifetime' }).success).toBe(false);
+  expect(Order.safeParse({ product: 'remote', billing: 'weekly' }).success).toBe(false);
 });
 
 test('cancelling leaves no active subscription', async () => {
@@ -48,12 +47,13 @@ test('server plan: unlinked, linked without a plan, linked with Pass', async () 
   await db.insert(server).values({ id: 'srv-1', userId, name: 'Living room', linkedAt: new Date() });
   expect((await serverPlan(db, 'srv-1')).product).toBeNull();
 
-  await subscribe(db, userId, 'pass', 'lifetime');
+  const started = new Date('2026-03-01T12:00:00Z');
+  await subscribe(db, userId, 'pass', 'yearly', started);
   expect(await serverPlan(db, 'srv-1')).toEqual({
     linked: true,
     product: 'pass',
-    billing: 'lifetime',
-    renewsAt: null,
+    billing: 'yearly',
+    renewsAt: '2027-03-01T12:00:00.000Z',
   });
 });
 

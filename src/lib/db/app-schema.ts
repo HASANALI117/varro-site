@@ -11,7 +11,7 @@ export const subscription = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     product: text('product', { enum: ['pass', 'remote'] }).notNull(),
-    billing: text('billing', { enum: ['monthly', 'yearly', 'lifetime'] }).notNull(),
+    billing: text('billing', { enum: ['monthly', 'yearly'] }).notNull(),
     status: text('status', { enum: ['active', 'canceled'] }).notNull(),
     startedAt: integer('started_at', { mode: 'timestamp_ms' }).notNull(),
     renewsAt: integer('renews_at', { mode: 'timestamp_ms' }),

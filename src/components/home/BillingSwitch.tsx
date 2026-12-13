@@ -10,7 +10,6 @@ import styles from './Plans.module.css';
 const BILLINGS: [Billing, string][] = [
   ['monthly', 'Monthly'],
   ['yearly', 'Yearly'],
-  ['lifetime', 'Lifetime'],
 ];
 
 // `in` is added to [data-reveal] elements outside React, so their className must stay static.
@@ -22,7 +21,8 @@ export default function BillingSwitch() {
       <div className={styles.billing} data-reveal role="group" aria-label="Billing period">
         {BILLINGS.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={billing === id} onClick={() => setBilling(id)}>
-            {label}
+            <span>{label}</span>
+            {id === 'yearly' && <em className={styles.save}>Save 17%</em>}
           </button>
         ))}
       </div>
@@ -38,9 +38,10 @@ export default function BillingSwitch() {
 function PlanCard({ product: p, billing }: { product: Product; billing: Billing }) {
   const price = p.prices[billing];
   const btn = `${buttons.btn} ${styles['plan-btn']}`;
-  let priceText = '—';
-  let periodText = 'No lifetime option';
+  let priceText: string;
+  let periodText: string;
   let button;
+
   if (p.id === 'free') {
     priceText = 'Free';
     periodText = 'At home, forever';
@@ -48,12 +49,6 @@ function PlanCard({ product: p, billing }: { product: Product; billing: Billing 
       <Link className={`${btn} ${buttons['btn-secondary']}`} href="/download">
         Download Varro
       </Link>
-    );
-  } else if (price === undefined) {
-    button = (
-      <button type="button" className={btn} disabled>
-        Monthly or yearly only
-      </button>
     );
   } else {
     priceText = bhd(price);

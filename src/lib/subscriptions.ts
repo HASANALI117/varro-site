@@ -6,15 +6,14 @@ import { type Billing, type PaidProduct, priceOf } from '@/data/products';
 import type { Db } from './db/client';
 import { server, subscription } from './db/schema';
 
-/** A plan someone can buy, from a checkout link or form. Remote has no lifetime price: check priceOf too. */
+/** A plan someone can buy, from a checkout link or form. */
 export const Order = z.object({
   product: z.enum(['pass', 'remote']),
-  billing: z.enum(['monthly', 'yearly', 'lifetime']),
+  billing: z.enum(['monthly', 'yearly']),
 });
 
 // month-end dates overflow (Jan 31 -> Mar 3), fine for the demo; clamp the day if it ever matters.
-export function renewalDate(billing: Billing, from: Date): Date | null {
-  if (billing === 'lifetime') return null;
+export function renewalDate(billing: Billing, from: Date): Date {
   const next = new Date(from);
   if (billing === 'monthly') next.setUTCMonth(next.getUTCMonth() + 1);
   else next.setUTCFullYear(next.getUTCFullYear() + 1);
