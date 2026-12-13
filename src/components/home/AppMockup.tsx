@@ -34,13 +34,20 @@ export default function AppMockup({ device }: { device: 'tv' | 'laptop' | 'table
               {FEATURED.year} &middot; {FEATURED.genre} &middot; {FEATURED.runtime}
             </small>
           )}
-          <span className={styles['ui-play']}>Play</span>
+          <span className={styles['ui-play']}>&#9654; Play</span>
         </div>
       </div>
       <p className={styles['ui-label']}>Continue watching</p>
       <div className={styles['ui-row']}>
         {ROW.map((poster, i) => (
-          <Poster key={i} {...poster} image={real[i]} />
+          <div key={i} className={styles['ui-card']}>
+            <Poster {...poster} image={real[i]} />
+            {i < 3 && (
+              <span className={styles['ui-progress']}>
+                <i style={{ width: `${[68, 34, 82][i]}%` }} />
+              </span>
+            )}
+          </div>
         ))}
       </div>
     </div>

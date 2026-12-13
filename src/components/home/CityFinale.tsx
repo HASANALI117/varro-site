@@ -37,15 +37,12 @@ export default function CityFinale() {
             ))}
           </h2>
           <div className="actions">
-            <Link className={buttons.btn} href="/#plans">
-              Get Varro Pass
+            <Link className={buttons.btn} href="/download">
+              Download Varro
             </Link>
-            <a
-              className={`${buttons.btn} ${buttons['btn-ghost']}`}
-              href={process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:8096/web/'}
-            >
-              Open Varro
-            </a>
+            <Link className={`${buttons.btn} ${buttons['btn-ghost']}`} href="/signup">
+              Create free account
+            </Link>
           </div>
         </div>
       </div>

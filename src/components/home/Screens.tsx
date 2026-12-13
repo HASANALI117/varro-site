@@ -9,7 +9,6 @@ export default function Screens() {
     <section className={`${styles.screens} bleed`} data-scene aria-labelledby="screensTitle">
       <div className={styles['screens-stage']}>
         <div className={styles['screens-copy']}>
-          <p className="eyebrow">Free on every screen</p>
           <h2 id="screensTitle">Plays on everything</h2>
         </div>
         <div className={styles.devices} aria-hidden="true">

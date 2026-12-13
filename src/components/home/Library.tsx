@@ -23,9 +23,6 @@ export default function Library() {
         ))}
       </div>
       <div className={styles['library-copy']}>
-        <p className="eyebrow" data-reveal>
-          Your library
-        </p>
         <h2 id="libraryTitle" data-reveal>
           Every film you own.
           <br />

@@ -9,9 +9,6 @@ export default function FeatureCards() {
   return (
     <section id="features" className={styles.cards} aria-labelledby="featuresTitle">
       <div className={styles['cards-head']}>
-        <p className="eyebrow" data-reveal>
-          Varro Remote and Varro Pass
-        </p>
         <h2 id="featuresTitle" data-reveal>
           More when you want it
         </h2>

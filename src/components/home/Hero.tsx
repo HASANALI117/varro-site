@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 import back from '@/assets/art/hero-back.jpg';
 import palmLeft from '@/assets/art/hero-palm-left.webp';
@@ -137,14 +138,11 @@ export default function Hero() {
             house, and with you everywhere once you upgrade.
           </p>
           <div className="actions">
-            <a className={buttons.btn} href="#plans">
+            <Link className={buttons.btn} href="/download">
+              Download Varro
+            </Link>
+            <a className={`${buttons.btn} ${buttons['btn-ghost']}`} href="#plans">
               See plans
-            </a>
-            <a
-              className={`${buttons.btn} ${buttons['btn-ghost']}`}
-              href={process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:8096/web/'}
-            >
-              Open Varro
             </a>
           </div>
         </div>

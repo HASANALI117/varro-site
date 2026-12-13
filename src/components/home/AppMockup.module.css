@@ -125,9 +125,31 @@
   gap: 0.8em;
 }
 
+.ui-card {
+  position: relative;
+}
+
+.ui-progress {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 5%;
+  height: 0.28em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(12, 13, 27, 0.72);
+}
+
+.ui-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pink), var(--gold));
+}
+
 /* No poster shadows in here: at this size they cannot be seen, but the TV is redrawn on every frame while it
    shrinks, and seven wide blurs made that a third slower. Two classes, so it wins over the poster's own rule. */
-.ui .ui-row > * {
+.ui .ui-row .ui-card > :first-child {
   box-shadow: none;
 }
 

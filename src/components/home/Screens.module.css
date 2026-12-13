@@ -72,7 +72,9 @@
   position: absolute;
   border: 0.5cqw solid #05060d;
   background: #05060d;
-  box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 2cqw 5cqw rgba(0, 0, 0, 0.6),
+    0 0 0 0.14cqw rgba(204, 194, 245, 0.16);
 }
 
 .screen {
