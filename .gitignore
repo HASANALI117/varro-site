@@ -51,3 +51,8 @@ test-results/
 *.db-wal
 *.db-shm
 !.env.example
+
+# local notes and agent files
+docs/
+AGENTS.md
+CLAUDE.md

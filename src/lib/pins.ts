@@ -15,7 +15,7 @@ const openPin = (code: string, now: Date) =>
 
 /**
  * Starts linking a home server. appUrl is where its Varro app lives, for Sign in with Varro.
- * no rate limit; the 10-minute expiry bounds guessing.
+ * No rate limit; the 10-minute expiry bounds guessing.
  */
 export async function createPin(
   db: Db,

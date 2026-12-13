@@ -414,7 +414,7 @@
   }
 }
 
-/* The light comes up behind the V from the top down, with a soft front, as in the backlit logo reveal.
+/* The light comes up behind the V from the top down, with a soft front.
    The mask is only there while this runs. */
 @keyframes v-wipe {
   from {

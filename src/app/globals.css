@@ -1,4 +1,4 @@
-/* Varro site. Colours follow the dusk theme: navy ink, white section titles,
+/* Varro site. Colours: navy ink, white section titles,
    cream only for card titles, lavender for small labels, pastel pink pill buttons.
    Page-wide rules only; components keep theirs in CSS Modules. */
 :root {

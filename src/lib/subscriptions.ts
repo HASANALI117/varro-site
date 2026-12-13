@@ -12,7 +12,7 @@ export const Order = z.object({
   billing: z.enum(['monthly', 'yearly']),
 });
 
-// month-end dates overflow (Jan 31 -> Mar 3), fine for the demo; clamp the day if it ever matters.
+// Month-end dates overflow (Jan 31 -> Mar 3); clamp the day if it ever matters.
 export function renewalDate(billing: Billing, from: Date): Date {
   const next = new Date(from);
   if (billing === 'monthly') next.setUTCMonth(next.getUTCMonth() + 1);
@@ -27,7 +27,7 @@ const receiptNumber = () =>
     (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32],
   ).join('');
 
-/** Demo checkout: no payment is taken. One active subscription per account; a new one replaces it. */
+/** Checkout: no payment is taken. One active subscription per account; a new one replaces it. */
 export async function subscribe(
   db: Db,
   userId: string,
@@ -57,7 +57,7 @@ export async function subscribe(
   return row;
 }
 
-// Demo subscriptions auto-renew: they never lapse, and renewsAt is shown as stored.
+// Subscriptions auto-renew: they never lapse, and renewsAt is shown as stored.
 export async function activeSubscription(db: Db, userId: string) {
   const row = await db.query.subscription.findFirst({
     where: and(eq(subscription.userId, userId), eq(subscription.status, 'active')),

@@ -3,14 +3,13 @@
 The website for Varro, a personal media server built on Jellyfin. It has:
 
 - the homepage, plans and a download page for Varro Server for Windows;
-- Varro accounts (email and password), a demo checkout for Varro Remote and Varro Pass, and an account page;
+- Varro accounts (email and password), a checkout for Varro Remote and Varro Pass (no payment is taken), and an account page;
 - PIN linking: a home server running the Varro app links to an account, and then reads that account's plan
   from this site;
 - Sign in with Varro: the server's owner, and people they invite, sign in to the Varro app with their Varro
   account, PIN-based (with the Varro Accounts plugin on the server).
 
-Built with Next.js 16 (App Router), better-auth, Drizzle and SQLite (libSQL). The design is in
-[`docs/design.md`](docs/design.md), and Sign in with Varro in [`docs/sign-in-design.md`](docs/sign-in-design.md).
+Built with Next.js 16 (App Router), better-auth, Drizzle and SQLite (libSQL).
 
 ## The Varro repos
 
@@ -159,11 +158,9 @@ server Id here and sign in to it as its administrator.
 | `GET /api/pins/:id`                                | when linked, also `{serverId, accountId}`: who claimed it                 |
 | `POST /api/servers/:serverId/sign-in` `{code}`     | `{userId, name, email, role: 'owner' \| 'member', ownerId}`, or 400 / 403 |
 
-## Demo only
+## Known limits
 
-This is a demo MVP. Known limits:
-
-- **Payments:** checkout is a demo. No payment is taken; it just records a subscription.
+- **Payments:** checkout takes no payment; it records a subscription.
 - **Account recovery:** no email verification or password reset.
 - **Invites:** by the email of an existing Varro account, and emails are not verified, so an invite trusts
   whoever registered that address. No invite email is sent. Removing someone stops their next sign-in; sessions

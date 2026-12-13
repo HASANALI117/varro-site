@@ -78,7 +78,7 @@ export default function Hero() {
               d={`M-30000 -30000H30790V30690H-30000Z ${V}`}
             />
           </svg>
-          {/* The edge light of the Varro logo: the V lit from behind, a hot rim with a halo outside it, pink on
+          {/* Edge light: the V lit from behind, a hot rim with a halo outside it, pink on
               the left and peach on the right. A layer of its own, so the zoom only scales it and the blur is
               drawn once. Three boxes, one job each: this one follows the scroll, .v-wipe lights it from the top
               down on load, .v-glow breathes. */}

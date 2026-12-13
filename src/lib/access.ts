@@ -56,7 +56,7 @@ export const invitees = (db: Db, serverId: string) =>
 
 const hash = (code: string) => createHash('sha256').update(code).digest('hex');
 
-/** A code for the app to hand to its server. Single use, 2 minutes. used and expired rows are never deleted. */
+/** A code for the app to hand to its server. Single use, 2 minutes. Used and expired rows are not deleted. */
 export async function createSignInCode(db: Db, serverId: string, userId: string, now = new Date()) {
   const code = randomBytes(32).toString('base64url');
   await db.insert(signInCode).values({

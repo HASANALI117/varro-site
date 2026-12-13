@@ -25,7 +25,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  *   data-on="0.55"      the class .on from that progress onwards
  *
  * Every one of these glides (see GLIDE), and a scene has the class .live while it is on screen.
- * no animation library. Scroll, resize and mouse listeners feed one requestAnimationFrame loop that
+ * No animation library. Scroll, resize and mouse listeners feed one requestAnimationFrame loop that
  * runs only while something is still gliding; CSS does the moving.
  */
 export default function Motion() {
