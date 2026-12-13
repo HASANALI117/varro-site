@@ -5,7 +5,9 @@ The website for Varro, a personal media server built on Jellyfin. It has:
 - the homepage, plans and a download page for Varro Server for Windows;
 - Varro accounts (email and password), a demo checkout for Varro Remote and Varro Pass, and an account page;
 - PIN linking: a home server running the Varro app links to an account, and then reads that account's plan
-  from this site.
+  from this site;
+- Sign in with Varro: the server's owner, and people they invite, sign in to the Varro app with their Varro
+  account, PIN-based (with the Varro Accounts plugin on the server, repo `varro-plugin`).
 
 Built with Next.js 16 (App Router), better-auth, Drizzle and SQLite (libSQL). The design is in
 [`docs/design.md`](docs/design.md) and the build plan in [`docs/plan.md`](docs/plan.md).
@@ -51,7 +53,17 @@ npm run db:seed
 
 Keep the password out of the command line, where it ends up in your shell history.
 
-The team's demo account is listed in `brand/test-accounts.md` in the project folder, not in this repo.
+### Demo accounts
+
+For trying the MVP on your own machine (localhost only, demo data, never used anywhere else). The two server accounts sign in to the Varro app at <http://localhost:8096/web/>; the website accounts sign in here. `npm run db:seed` creates Demo; create Guest and Stranger at `/signup` with these values, then invite Guest from Demo's `/account`.
+
+| Role                                   | Username            | Password                         |
+| -------------------------------------- | ------------------- | -------------------------------- |
+| Admin (server owner)                   | varro-admin         | REMOVED                     |
+| Free user                              | demo-free           | REMOVED                     |
+| Varro website (Demo)                   | demo@varro.test     | REMOVED |
+| Varro website (Guest, invited by Demo) | guest@varro.test    | REMOVED                 |
+| Varro website (Stranger, not invited)  | stranger@varro.test | REMOVED                 |
 
 ## Homepage art
 
@@ -62,8 +74,7 @@ The team's demo account is listed in `brand/test-accounts.md` in the project fol
    backdrop of the film the app mock-ups feature (`FEATURED` in the same file).
 3. Restart the site.
 
-`public/posters` is not in git: the artwork belongs to the studios. With posters in place, the footer shows the notice
-TMDB asks for. Edit `src/data/films.ts` to change the films.
+`public/posters` is committed in git so fresh clones show real posters right away; re-run `npm run posters` after editing `src/data/films.ts` to fetch new titles. With posters in place, the footer shows the TMDB notice.
 
 **The hero photo in two layers.** The palms move in front of the sky, so the hero photo is cut into
 `src/assets/art/hero-back.jpg` and two `hero-palm-*.webp` files. To redo the cut after replacing the photo
@@ -119,19 +130,49 @@ The three routes are public and open to any origin (CORS), because home servers 
 
 Servers are unlinked from the account page.
 
+## Sign in with Varro
+
+The server's owner and the people they invite sign in to the Varro app with their Varro account:
+
+1. The app's login page has a **Sign in with Varro** button. It opens `/authorize?server=<server Id>&state=<random>`.
+2. This site asks the person to sign in, checks they are the server's owner or invited (`/account`, _People with
+   access_), and shows a confirm page.
+3. **Continue** sends the browser back to the app (the `appUrl` the app sent when the server was linked) with
+   `?varro_code=...&varro_state=...`. The code works once, for 2 minutes; only its hash is stored.
+4. The app checks the state and posts the code to the server's Varro Accounts plugin, which redeems it here and
+   starts a Jellyfin session: the owner as an administrator, invitees as regular users.
+
+The plugin also records which account an administrator of the server linked it to (it reads the claimed PIN), and
+refuses every sign-in while this site names a different owner. Without that, anyone could link someone else's
+server Id here and sign in to it as its administrator.
+
+| Route                                              | Returns                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| `POST /api/pins` `{serverId, serverName, appUrl?}` | as above; `appUrl` (http or https) is where sign-in returns to            |
+| `GET /api/pins/:id`                                | when linked, also `{serverId, accountId}`: who claimed it                 |
+| `POST /api/servers/:serverId/sign-in` `{code}`     | `{userId, name, email, role: 'owner' \| 'member', ownerId}`, or 400 / 403 |
+
 ## Demo only
 
  Known limits:
 
 - **Payments:** checkout is a demo. No payment is taken; it just records a subscription.
 - **Account recovery:** no email verification or password reset.
-- **Server sign-in:** a Varro account does not sign you in to a server. Server users stay separate.
+- **Invites:** by the email of an existing Varro account, and emails are not verified, so an invite trusts
+  whoever registered that address. No invite email is sent. Removing someone stops their next sign-in; sessions
+  they already have run until they sign out.
+- **Sign-in address:** sign-in returns to the address the server was linked from, and the state is kept per
+  browser tab and address. It works only in a browser that reaches the app at that same address; link again
+  from another address to change it.
+- **Relinking:** anyone who knows a server's Id can still link it to their own account here. The plugin then
+  refuses all Sign in with Varro until an administrator of the server links it again (so it is a denial of
+  service, not a takeover), and the server's plan becomes theirs.
+- **Other apps:** only the Varro web app has the button; other Jellyfin apps use local server users.
 - **Enforcement:** features are checked in the app only, and a server Id can be faked. Real enforcement would
   need a signed entitlement checked by the server.
 - **Abuse protection:** no rate limiting on the PIN routes beyond the 10-minute expiry.
 - **Site address:** the Varro app has `http://localhost:4000` built in, so plans only work in a browser on the
   machine running this site. Hosting the site and changing `VARRO_SITE_URL` in
-  `jellyfin-web/src/utils/premium.ts` lifts this.
-- **Linking:** anyone who knows a server's Id can link that server to their own account.
+  `varro-web/src/utils/premium.ts` lifts this.
 - **Migrations:** `npm run db:migrate` reads `DATABASE_URL` from the shell, not from `.env.local` (unset, it uses
   `file:local.db`).

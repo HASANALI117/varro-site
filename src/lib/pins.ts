@@ -50,6 +50,15 @@ export async function pinStatus(db: Db, id: string, now = new Date()) {
 }
 
 /**
+ * Which account claimed a PIN, for the server that made it. The server's Varro plugin records this account as
+ * the server's owner, so linking the server from elsewhere cannot make someone else its administrator.
+ */
+export async function pinClaim(db: Db, id: string) {
+  const row = await db.query.pin.findFirst({ where: eq(pin.id, id) });
+  return row?.claimedBy ? { serverId: row.serverId, accountId: row.claimedBy } : null;
+}
+
+/**
  * Links the PIN's server to the user. A server belongs to one account; claiming again moves it, and the
  * old owner's invites go with the old owner.
  */

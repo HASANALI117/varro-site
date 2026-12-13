@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 
+import { GET as getPin } from '@/app/api/pins/[id]/route';
 import { POST as postPin } from '@/app/api/pins/route';
 import { POST as redeem } from '@/app/api/servers/[id]/sign-in/route';
 import {
@@ -73,6 +74,7 @@ test('a sign-in code works once, for its own server, within 2 minutes', async ()
     name: guest,
     email: email(guest),
     role: 'member',
+    ownerId: owner,
   });
   expect(await redeemSignInCode(db, srv, code)).toBe('invalid');
 
@@ -126,7 +128,13 @@ test('POST /api/servers/:id/sign-in: 200 once, then 400; 403 without access; any
   const ok = await redeem(post({ code }), params({ id: srv }));
   expect(ok.status).toBe(200);
   expect(ok.headers.get('Access-Control-Allow-Origin')).toBe('*');
-  expect(await ok.json()).toEqual({ userId: owner, name: owner, email: email(owner), role: 'owner' });
+  expect(await ok.json()).toEqual({
+    userId: owner,
+    name: owner,
+    email: email(owner),
+    role: 'owner',
+    ownerId: owner,
+  });
 
   const again = await redeem(post({ code }), params({ id: srv }));
   expect(again.status).toBe(400);
@@ -148,4 +156,13 @@ test('POST /api/pins takes an optional http(s) appUrl', async () => {
   expect((await send()).status).toBe(201);
   expect((await send('javascript:alert(1)')).status).toBe(400);
   expect((await send('not a url')).status).toBe(400);
+});
+
+test('GET /api/pins/:id names the server and the account that claimed it, once linked', async () => {
+  const owner = await addUser();
+  const pin = await createPin(db, 'srv-claim', 'Den');
+  const status = async () => (await getPin(new Request('http://x'), params({ id: pin.id }))).json();
+  expect(await status()).toEqual({ status: 'pending' });
+  await claimPin(db, pin.code, owner);
+  expect(await status()).toEqual({ status: 'linked', serverId: 'srv-claim', accountId: owner });
 });

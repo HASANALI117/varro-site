@@ -69,7 +69,8 @@ export async function createSignInCode(db: Db, serverId: string, userId: string,
   return code;
 }
 
-export type Redeemed = { userId: string; name: string; email: string; role: Role };
+/** ownerId is the server's owner now; the server's plugin refuses sign-ins if it is not the owner it recorded. */
+export type Redeemed = { userId: string; name: string; email: string; role: Role; ownerId: string };
 
 /**
  * Uses up a code for the server it was made for. 'invalid' when it is wrong, used, expired or for another
@@ -96,6 +97,7 @@ export async function redeemSignInCode(
   if (!used) return 'invalid';
   const role = await accessRole(db, serverId, used.userId);
   const account = await db.query.user.findFirst({ where: eq(user.id, used.userId) });
-  if (!role || !account) return 'no-access';
-  return { userId: account.id, name: account.name, email: account.email, role };
+  const linked = await db.query.server.findFirst({ where: eq(server.id, serverId) });
+  if (!role || !account || !linked) return 'no-access';
+  return { userId: account.id, name: account.name, email: account.email, role, ownerId: linked.userId };
 }
