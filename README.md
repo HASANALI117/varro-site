@@ -183,3 +183,11 @@ server Id here and sign in to it as its administrator.
   `varro-web/src/utils/premium.ts` lifts this.
 - **Migrations:** `npm run db:migrate` reads `DATABASE_URL` from the shell, not from `.env.local` (unset, it uses
   `file:local.db`).
+
+## License
+
+The code and the site's own images are under the [MIT License](LICENSE). 
+
+- the film posters in `public/posters`: artwork owned by the films' studios, fetched from TMDB
+  ([themoviedb.org](https://www.themoviedb.org)); this site uses the TMDB API but is not endorsed or certified by TMDB;
+- the fonts in `src/assets/fonts` (Big Shoulders Display, Noto Sans), under the SIL Open Font License 1.1.
