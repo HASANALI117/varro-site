@@ -168,6 +168,9 @@ server Id here and sign in to it as its administrator.
   refuses all Sign in with Varro until an administrator of the server links it again (so it is a denial of
   service, not a takeover), and the server's plan becomes theirs.
 - **Other apps:** only the Varro web app has the button; other Jellyfin apps use local server users.
+- **Link PINs:** whoever claims a server's open PIN first becomes its owner, and with Sign in with Varro that
+  makes them its administrator. Codes are 4 characters, open for 10 minutes and not rate limited, and the
+  app does not show which account claimed the PIN.
 - **Enforcement:** features are checked in the app only, and a server Id can be faked. Real enforcement would
   need a signed entitlement checked by the server.
 - **Abuse protection:** no rate limiting on the PIN routes beyond the 10-minute expiry.
