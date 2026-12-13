@@ -4,15 +4,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import passHorizon from '@/assets/art/pass-horizon.jpg';
+import InviteForm from '@/components/account/InviteForm';
 import buttons from '@/components/ui/buttons.module.css';
 import SubmitButton from '@/components/ui/SubmitButton';
 import { productName, PRODUCTS } from '@/data/products';
+import { invitees } from '@/lib/access';
 import { db } from '@/lib/db/client';
 import { server } from '@/lib/db/schema';
 import { requireUser } from '@/lib/session';
 import { activeSubscription } from '@/lib/subscriptions';
 
-import { cancelSubscription, unlinkServer } from './actions';
+import { cancelSubscription, removeFromServer, unlinkServer } from './actions';
 import styles from './page.module.css';
 import SignOut from './SignOut';
 
@@ -24,10 +26,11 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:8096/web/';
 
 export default async function AccountPage() {
   const user = await requireUser('/account');
-  const [sub, servers] = await Promise.all([
+  const [sub, linked] = await Promise.all([
     activeSubscription(db, user.id),
     db.query.server.findMany({ where: eq(server.userId, user.id) }),
   ]);
+  const servers = await Promise.all(linked.map(async (s) => ({ ...s, guests: await invitees(db, s.id) })));
 
   const initial = user.name.trim().charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase();
   const activePlan = PRODUCTS.find((p) => p.id === (sub?.product ?? 'free'))!;
@@ -141,26 +144,53 @@ export default async function AccountPage() {
                 <ul className={styles['server-list']}>
                   {servers.map((s) => (
                     <li key={s.id} className={styles['server-item']}>
-                      <div className={styles['server-info']}>
-                        <span className={styles['server-dot']} aria-hidden="true" />
-                        <div>
-                          <strong>{s.name}</strong>
-                          <span className="muted">Linked {longDate(s.linkedAt)}</span>
+                      <div className={styles['server-row']}>
+                        <div className={styles['server-info']}>
+                          <span className={styles['server-dot']} aria-hidden="true" />
+                          <div>
+                            <strong>{s.name}</strong>
+                            <span className="muted">Linked {longDate(s.linkedAt)}</span>
+                          </div>
                         </div>
+                        <form action={unlinkServer.bind(null, s.id)}>
+                          <SubmitButton
+                            className={`${secondary} ${buttons['btn-small']}`}
+                            pendingText="Unlinking..."
+                          >
+                            Unlink
+                          </SubmitButton>
+                        </form>
                       </div>
-                      <form action={unlinkServer.bind(null, s.id)}>
-                        <SubmitButton
-                          className={`${secondary} ${buttons['btn-small']}`}
-                          pendingText="Unlinking..."
-                        >
-                          Unlink
-                        </SubmitButton>
-                      </form>
+                      <div className={styles.access} aria-label={`People with access to ${s.name}`}>
+                        <p className={styles['access-title']}>People with access</p>
+                        <ul className={styles['guest-list']}>
+                          <li>
+                            <span>You (owner, administrator)</span>
+                          </li>
+                          {s.guests.map((g) => (
+                            <li key={g.id}>
+                              <span>
+                                {g.name} <span className="muted">{g.email}</span>
+                              </span>
+                              <form action={removeFromServer.bind(null, s.id, g.id)}>
+                                <SubmitButton
+                                  className={`${buttons.link} ${styles.remove}`}
+                                  pendingText="Removing..."
+                                >
+                                  Remove
+                                </SubmitButton>
+                              </form>
+                            </li>
+                          ))}
+                        </ul>
+                        <InviteForm serverId={s.id} serverName={s.name} />
+                      </div>
                     </li>
                   ))}
                 </ul>
                 <p className={styles['server-foot']}>
-                  Every profile on a linked server receives your active plan automatically.
+                  Every profile on a linked server receives your active plan automatically. People you invite
+                  sign in to it with their own Varro account.
                 </p>
               </>
             ) : (
