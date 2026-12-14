@@ -40,9 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# film posters fetched from TMDB (npm run posters): the artwork is not ours to redistribute
-/public/posters/
-
 # playwright and databases
 playwright-report/
 test-results/
@@ -52,7 +49,10 @@ test-results/
 *.db-shm
 !.env.example
 
-# local notes and agent files
+# local notes
 docs/
 AGENTS.md
 CLAUDE.md
+
+# film posters fetched by npm run posters
+public/posters/

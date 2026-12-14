@@ -9,7 +9,7 @@ import { server, share, signInCode, user } from './db/schema';
 export type Role = 'owner' | 'member';
 export const SIGN_IN_CODE_TTL_MS = 2 * 60 * 1000;
 
-/** Jellyfin server Ids (same limit as POST /api/pins), and the app's random state for /authorize. */
+/** Server IDs and random state tokens used by /authorize. */
 export const validServerId = (s: unknown): s is string =>
   typeof s === 'string' && s.length > 0 && s.length <= 64;
 export const validState = (s: unknown): s is string => typeof s === 'string' && /^[\w-]{1,128}$/.test(s);
@@ -40,7 +40,7 @@ export async function invite(db: Db, serverId: string, ownerId: string, email: s
   return { error: null };
 }
 
-/** Stops the next sign-in; Jellyfin sessions they already have run until they sign out. */
+/** Revokes future sign-ins for a guest on this server. */
 export async function removeInvite(db: Db, serverId: string, ownerId: string, guestId: string) {
   if (!(await owns(db, serverId, ownerId))) return;
   await db.delete(share).where(and(eq(share.serverId, serverId), eq(share.userId, guestId)));

@@ -13,10 +13,7 @@ export const makeCode = () =>
 const openPin = (code: string, now: Date) =>
   and(eq(pin.code, code), isNull(pin.claimedAt), gt(pin.expiresAt, now));
 
-/**
- * Starts linking a home server. appUrl is where its Varro app lives, for Sign in with Varro.
- * No rate limit; the 10-minute expiry bounds guessing.
- */
+/** Starts linking a home server. PIN codes expire after 10 minutes. */
 export async function createPin(
   db: Db,
   serverId: string,

@@ -24,7 +24,7 @@ export const subscription = sqliteTable(
   ],
 );
 
-/** A home server linked to a Varro account. id is the Jellyfin server Id. */
+/** A home server linked to a Varro account. */
 export const server = sqliteTable('server', {
   id: text('id').primaryKey(),
   userId: text('user_id')

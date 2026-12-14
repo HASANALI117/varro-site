@@ -82,7 +82,7 @@ export default async function AccountPage() {
                 <dl className={styles.meta}>
                   <div>
                     <dt>Renews</dt>
-                    <dd>{sub.renewsAt ? longDate(sub.renewsAt) : 'Never expires'}</dd>
+                    <dd>{sub.renewsAt ? longDate(sub.renewsAt) : '—'}</dd>
                   </div>
                   <div>
                     <dt>Receipt</dt>

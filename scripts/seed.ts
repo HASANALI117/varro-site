@@ -1,6 +1,6 @@
 import { auth } from '../src/lib/auth';
 
-/** Creates the demo account from SEED_NAME, SEED_EMAIL and SEED_PASSWORD (in .env.local or the shell). */
+/** Creates a local seeded account from SEED_NAME, SEED_EMAIL and SEED_PASSWORD (in .env.local or the shell). */
 async function main() {
   const { SEED_NAME = 'Demo', SEED_EMAIL, SEED_PASSWORD } = process.env;
   if (!SEED_EMAIL || !SEED_PASSWORD) throw new Error('Set SEED_EMAIL and SEED_PASSWORD in .env.local');

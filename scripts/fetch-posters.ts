@@ -4,10 +4,8 @@ import path from 'node:path';
 import { backdropFile, FEATURED, FILMS, posterFile } from '../src/data/films';
 
 /**
- * Downloads a poster for every film in src/data/films.ts from TMDB into public/posters, which is not in git:
- * the artwork belongs to the studios, so the repo only keeps the list of titles. Also the backdrop of the film
- * the app mock-ups feature. Files already downloaded are skipped. Needs TMDB_API_KEY in .env.local
- * (`npm run posters` loads that file): a v3 API key or a v4 read access token.
+ * Downloads posters and the featured backdrop for src/data/films.ts into public/posters.
+ * Skips existing files. Requires TMDB_API_KEY in .env.local (v3 API key or v4 bearer token).
  */
 const key = process.env.TMDB_API_KEY;
 const DIR = path.join(process.cwd(), 'public', 'posters');

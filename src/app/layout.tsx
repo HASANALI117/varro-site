@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#0c0d1b' };
 
-// Same switch as the old head script: animation unless reduced motion; the load intro only on the home page,
+// Enable scroll animations unless reduced motion is preferred; play the load intro only on the homepage,
 // not on a section link. A home section link jumps to its section once the page has loaded and its sections
 // have their final heights. Only on a fresh visit (on a reload or going back, the browser puts the reader back
 // where they were), and not if the reader has started moving the page themselves. Smooth scrolling is only

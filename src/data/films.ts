@@ -1,7 +1,4 @@
-/**
- * The films on the homepage's library wall and in the app mock-ups, when real posters have been fetched
- * (`npm run posters`, see the README). Edit freely: the script looks each one up on TMDB by title and year.
- */
+/** Film titles shown on the homepage library wall and in app mock-ups when fetched with `npm run posters`. */
 export const FILMS: [title: string, year: number][] = [
   ['Inception', 2010],
   ['Interstellar', 2014],
@@ -74,10 +71,7 @@ export const posterFile = (title: string, year: number) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')}-${year}.jpg`;
 
-/**
- * The film the app mock-ups feature, over its TMDB backdrop (fetched with the posters). Genre and running time
- * as TMDB lists them.
- */
+/** Featured film shown in the app mock-ups alongside its fetched backdrop. */
 export const FEATURED = { title: 'La La Land', year: 2016, genre: 'Romance', runtime: '2h 9m' };
 
 /** File name of a film's backdrop in public/posters; the underscore keeps it apart from every poster's. */

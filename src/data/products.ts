@@ -10,7 +10,7 @@ export interface Product {
   features: [text: string, included: boolean][];
 }
 
-/** Single source of prices (BHD). The Varro app shows no prices; keep in sync. */
+/** Single source of plan definitions and prices (BHD). */
 export const PRODUCTS: Product[] = [
   {
     id: 'free',
