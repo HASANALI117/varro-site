@@ -1,4 +1,5 @@
-/* Every screen: the TV fills the view, then shrinks into a line-up as the others slide in */
+/* Every screen: the device it is being viewed on fills the view (a laptop, a tablet or a phone, by the screen's
+   shape), then shrinks into a line-up as the others slide in */
 
 .screens {
   --p: 1;
@@ -23,12 +24,14 @@
   --d2e: calc(1 - pow(1 - var(--d2), 3));
   --d3e: calc(1 - pow(1 - var(--d3), 3));
   --tce: calc(1 - pow(1 - var(--tc), 3));
-  --fill: 3; /* TV scale that fills a landscape screen */
+  --fill: 4.8; /* scale at which the opening device fills the screen */
   --box: min(80vw, 104vh); /* width of the line-up, centred on the screen */
+  --half: 0.28; /* half the line-up's height, in --box */
 
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   overflow: clip;
   background: radial-gradient(ellipse 55% 45% at 50% 58%, rgba(121, 84, 199, 0.28), rgba(12, 13, 27, 0) 70%);
 }
@@ -44,7 +47,7 @@
 }
 
 .screens-copy {
-  top: calc(50vh - var(--box) * 0.28 - 2vh);
+  top: calc(50% - var(--box) * var(--half) - 2vh);
   transform: translateY(-100%) translateY(calc((1 - var(--tce)) * 30px));
 }
 
@@ -54,7 +57,7 @@
 }
 
 .screens-note {
-  top: calc(50vh + var(--box) * 0.28 + 3vh);
+  top: calc(50% + var(--box) * var(--half) + 3vh);
   color: var(--lavender);
 }
 
@@ -69,7 +72,25 @@
 }
 
 .dev {
+  /* A device either slides in (--a: its arrival, 0..1; from --sx, --sy, tilted by --rot) or, for the screen
+     the page is viewed on, opens the scene: centred and filling the screen, it shrinks into its place
+     (--fx, --fy: from its place to the centre of the line-up, in --box) */
+  --a: 1;
+  --sx: 0px;
+  --sy: 0px;
+  --rot: 0deg;
+  --fx: 0;
+  --fy: 0;
+  --slide: translate(calc((1 - var(--a)) * var(--sx)), calc((1 - var(--a)) * var(--sy)))
+    rotate(calc((1 - var(--a)) * var(--rot)));
+  --zoom: translate(
+      calc((1 - var(--ee)) * var(--fx) * var(--box)),
+      calc((1 - var(--ee)) * var(--fy) * var(--box))
+    )
+    scale(pow(var(--fill), 1 - var(--ee))); /* shrinks at a steady rate of halving */
+
   position: absolute;
+  transform: var(--slide);
   border: 0.5cqw solid #05060d;
   background: #05060d;
   box-shadow:
@@ -91,9 +112,8 @@
   width: 60%;
   aspect-ratio: 16 / 9;
   border-radius: 0.8cqw;
-
-  /* starts centred on the screen and big enough to fill it; shrinks at a steady rate of halving */
-  transform: translateY(calc((1 - var(--ee)) * var(--box) * 0.10125)) scale(pow(var(--fill), 1 - var(--ee)));
+  --a: var(--d1e);
+  --sy: -70vh;
 }
 
 .dev-tv::after {
@@ -115,7 +135,14 @@
   aspect-ratio: 16 / 10;
   border-width: 0.7cqw 0.7cqw 1.1cqw;
   border-radius: 1.1cqw 1.1cqw 0 0;
-  transform: translateX(calc((1 - var(--d1e)) * -70vw)) rotate(calc((1 - var(--d1e)) * -5deg));
+  --a: var(--d2e);
+  --sx: -70vw;
+  --rot: -5deg;
+  --fx: 0.295;
+  --fy: -0.1156;
+
+  /* landscape screens (laptops, desktops) open on the laptop */
+  transform: var(--zoom);
 }
 
 .dev-laptop::after {
@@ -137,7 +164,11 @@
   aspect-ratio: 4 / 3;
   border-width: 0.9cqw;
   border-radius: 1.6cqw;
-  transform: translateX(calc((1 - var(--d2e)) * 60vw)) rotate(calc((1 - var(--d2e)) * 5deg));
+  --a: var(--d2e);
+  --sx: 60vw;
+  --rot: 5deg;
+  --fx: -0.24;
+  --fy: -0.1219;
 }
 
 .dev-phone {
@@ -148,7 +179,9 @@
   aspect-ratio: 9 / 19;
   border-width: 0.6cqw;
   border-radius: 1.6cqw;
-  transform: translateX(calc((1 - var(--d3e)) * 50vw)) rotate(calc((1 - var(--d3e)) * 7deg));
+  --a: var(--d3e);
+  --sx: 50vw;
+  --rot: 7deg;
 }
 
 /* Idle float while the line-up is on screen, each device at its own pace */
@@ -178,10 +211,62 @@
   }
 }
 
-/* Portrait screens: the line-up uses the full width; the TV starts as wide as the screen, not as tall */
+/* Portrait screens (tablets): the line-up uses the full width and opens on the tablet, as wide as the screen */
 @media (max-aspect-ratio: 4/5) {
   .screens-stage {
     --box: 94vw;
-    --fill: 1.8;
+    --fill: 5;
+  }
+
+  .dev-laptop {
+    transform: var(--slide);
+  }
+
+  .dev-tablet {
+    transform: var(--zoom);
+  }
+}
+
+/* Phones: opens on the phone, filling the screen, then a taller line-up: the TV over a row of the other three.
+   Places in % of the line-up (25:29); --fx, --fy from the phone's centre (0.87, 0.888) to the box's (0.5, 0.58). */
+@media (max-aspect-ratio: 4/5) and (max-width: 700px) {
+  .screens-stage {
+    --half: 0.58;
+    --fill: 5.2;
+  }
+
+  .devices {
+    aspect-ratio: 25 / 29;
+  }
+
+  .dev-tv {
+    left: 4%;
+    top: 1.72%;
+    width: 92%;
+  }
+
+  .dev-laptop {
+    left: 2%;
+    top: 71.77%;
+    width: 46%;
+  }
+
+  .dev-tablet {
+    left: 50%;
+    top: 81.03%;
+    width: 24%;
+    --a: var(--d3e);
+    transform: var(--slide);
+  }
+
+  /* under the others while it is big, so they are seen sliding in */
+  .dev-phone {
+    z-index: 0;
+    left: 76%;
+    top: 56.55%;
+    width: 22%;
+    --fx: -0.37;
+    --fy: -0.308;
+    transform: var(--zoom);
   }
 }

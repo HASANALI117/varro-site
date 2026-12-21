@@ -21,6 +21,7 @@
   display: grid;
   place-items: center;
   height: 100vh;
+  height: 100dvh;
   overflow: clip;
   text-align: center;
 }
@@ -155,6 +156,15 @@
   margin-top: 36px;
   opacity: var(--a);
   transform: translateY(calc((1 - var(--ae)) * 24px));
+}
+
+/* Portrait screens: the frame opens from a square (84vw a side), not from a tall strip */
+@media (max-aspect-ratio: 4/5) {
+  .city-frame {
+    clip-path: inset(
+      calc((1 - var(--oe)) * (50% - 42vw)) calc((1 - var(--oe)) * 8vw) round calc((1 - var(--oe)) * 24px)
+    );
+  }
 }
 
 /* The buttons stay out of the tab order while invisible (<Motion /> toggles .on at data-on) */
