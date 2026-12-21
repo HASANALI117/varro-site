@@ -81,11 +81,12 @@
   --rot: 0deg;
   --fx: 0;
   --fy: 0;
+  --oy: 0px; /* and, opening, this much lower */
   --slide: translate(calc((1 - var(--a)) * var(--sx)), calc((1 - var(--a)) * var(--sy)))
     rotate(calc((1 - var(--a)) * var(--rot)));
   --zoom: translate(
       calc((1 - var(--ee)) * var(--fx) * var(--box)),
-      calc((1 - var(--ee)) * var(--fy) * var(--box))
+      calc((1 - var(--ee)) * (var(--fy) * var(--box) + var(--oy)))
     )
     scale(pow(var(--fill), 1 - var(--ee))); /* shrinks at a steady rate of halving */
 
@@ -102,6 +103,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  border-radius: inherit; /* the picture follows the device's round corners */
   container-type: size;
 }
 
@@ -202,12 +204,14 @@
 
 /* Phones: opens on the phone, filling the screen, then a taller line-up: the laptop and the phone over the bottom of
    the TV. Places in % of the line-up (20:19); --fx, --fy from the phone's centre (0.84, 0.6833) to the box's
-   (0.5, 0.475). The phone is 47.63vw tall (24% of 94vw, 9:19), so --fill fits it inside the screen's height (the
-   stage clips, so a phone taller than the screen loses its top and bottom); tan(atan2()) divides the two lengths. */
+   (0.5, 0.475). It opens as the app itself: the phone's picture (21.43vw by 46.5vw, inside a 0.564vw frame) covers
+   the screen, square, with the frame just outside it; then it shrinks and rounds into a phone. --fill is the larger
+   of filling the width (4.666) and the height (tan(atan2()) divides the two lengths); a picture taller than the
+   screen is lowered by --oy to start at the screen's top edge, so only its bottom is cut off by the stage. */
 @media (max-aspect-ratio: 4/5) and (max-width: 700px) {
   .screens-stage {
     --half: 0.475;
-    --fill: calc(0.94 * tan(atan2(100dvh, 47.63vw)));
+    --fill: max(4.666, tan(atan2(100dvh, 46.502vw)));
   }
 
   .devices {
@@ -233,6 +237,8 @@
     width: 24%;
     --fx: -0.34;
     --fy: -0.2083;
+    --oy: max(0px, var(--fill) * 23.251vw - 50dvh);
+    border-radius: calc(1.6cqw * min(1, var(--ee) * 2));
     transform: var(--zoom);
   }
 }

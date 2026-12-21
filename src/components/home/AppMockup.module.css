@@ -427,14 +427,6 @@
   padding: 0.35em 1.6em 0 2.1em;
 }
 
-/* On a phone the mock-up opens filling the real screen, under the real status bar: its own comes in as it shrinks */
-@media (max-aspect-ratio: 4/5) and (max-width: 700px) {
-  .phone .status,
-  .phone .island {
-    opacity: var(--ee);
-  }
-}
-
 .phone .top {
   gap: 1.1em;
   padding: 0.5em 1.07em;
