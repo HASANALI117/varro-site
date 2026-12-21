@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<h3 align="center">Website for Varro, a Jellyfin client: homepage, plans and accounts.</h3>
+<h3 align="center">Homepage for Varro, a Jellyfin client.</h3>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ffb2c6?style=flat-square&labelColor=0c0d1b" /></a>
@@ -20,7 +20,7 @@
 
 ## About
 
-This is the marketing site and account service for Varro. It hosts the homepage and plans, handles sign-up and checkout, and lets a home server link to a Varro account so its owner and invited members can use Sign in with Varro.
+The homepage for Varro. It shows the plans, handles sign-up and checkout, and lets a home server link to a Varro account so its owner and invited members can use Sign in with Varro.
 
 Built with Next.js 16 (App Router), Better Auth, Drizzle ORM and SQLite (libSQL).
 
