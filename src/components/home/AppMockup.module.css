@@ -1,182 +1,604 @@
-/* The Varro app mock-up inside each device, sized from its screen (a size container) */
+/* The Varro app mock-up inside each device, after the big streaming apps, sized from its screen (a size container).
+   Each device sets 1em; no blurs or soft shadows in here, as the opening device is redrawn on every frame it shrinks.
+   Hairlines are inset shadows: a border would round up to a whole pixel before the zoom. */
 .ui {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.9em;
-  padding: 1.1em 1.4em;
+  overflow: hidden;
   background:
     radial-gradient(ellipse 70% 55% at 80% 0%, rgba(121, 84, 199, 0.4), rgba(12, 13, 27, 0) 70%), var(--ink);
-  font-size: 2.3cqw;
   line-height: 1.2;
 }
 
-.ui-top {
+.ui svg {
+  flex: none;
+  width: 1.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Shared pieces */
+.top {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
   gap: 1.2em;
+  color: var(--lavender);
 }
 
-/* The folded V from the logo (same shape as the ticker separator) */
-.ui-v {
+.logo {
+  display: flex;
   flex: none;
-  width: 1.5em;
-  aspect-ratio: 770 / 670;
-  background: linear-gradient(#4061cc, #df40bc 45%, #ff609e 75%, #ffb347);
-  clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 56%, 50% 100%, 0 56%);
+  align-items: center;
+  gap: 0.45em;
+  color: #fff;
 }
 
-.ui-top b {
-  margin: 0 auto 0 -0.6em;
+.logo b {
   font-family: var(--display);
   font-size: 1.4em;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.ui-top span {
-  color: rgba(204, 194, 245, 0.7);
-  font-size: 0.8em;
+.v {
+  width: 1.5em;
+  aspect-ratio: 770 / 670;
+  background: linear-gradient(#4061cc, #df40bc 45%, #ff609e 75%, #ffb347);
+  clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 56%, 50% 100%, 0 56%);
+}
+
+/* The profile photo */
+.me {
+  flex: none;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background:
+    url('../../assets/art/avatar.jpg') 50% 30% / cover,
+    linear-gradient(135deg, var(--pink), var(--gold));
+  box-shadow: 0 0 0 0.12em rgba(255, 255, 255, 0.85);
+}
+
+/* A pill of sections with the current one in white (TV and tablet) */
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  margin: 0 auto;
+  padding: 0.3em;
+  border-radius: 2em;
+  background: rgba(255, 255, 255, 0.1);
   font-weight: 700;
 }
 
-.ui-top .on {
-  color: #fff;
+.menu span {
+  padding: 0.45em 1.15em;
+  border-radius: 2em;
 }
 
-.ui-me {
-  width: 1.7em;
-  height: 1.7em;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--pink), var(--gold));
+.menu .on {
+  background: #fff;
+  color: var(--ink);
 }
 
-/* The featured film: the real one's backdrop over the made-up one's photo, then a shade for the title */
-.ui-feature {
+.menu svg {
+  margin: 0 0.7em 0 0.4em;
+}
+
+/* The featured film: its backdrop sits right of the copy and fades into the page; inset 0 on the phone */
+.banner {
   position: relative;
   display: flex;
-  flex: 0 0 44%;
+  flex: none;
   align-items: flex-end;
-  padding: 1.2em 1.5em;
   overflow: hidden;
-  border-radius: 0.9em;
+  background: var(--ink-soft);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0 0 0 30%;
   background:
     url('../../assets/art/hero.jpg') 50% 70% / cover,
     var(--panel);
 }
 
-.ui-feature img {
+.backdrop img {
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 35%;
 }
 
-.ui-feature::after {
+.backdrop::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(12, 13, 27, 0.75), rgba(12, 13, 27, 0) 65%);
+  inset: 0 0 0 -2px; /* past the photo's edge, or its soft edge shows through as a seam */
+  background: linear-gradient(90deg, var(--ink-soft), rgba(20, 22, 44, 0) 45%);
 }
 
-.ui-feature > div {
+.feature {
   position: relative;
   z-index: 1;
 }
 
-.ui-feature small {
-  display: block;
-  margin-top: 0.5em;
-  color: var(--lavender);
-  font-size: 0.8em;
-  font-weight: 700;
-}
-
-.ui-feature b {
+.feature b {
   display: block;
   font-family: var(--display);
-  font-size: 2.6em;
-  line-height: 0.9;
+  font-size: 3.4em;
+  line-height: 0.88;
   text-transform: uppercase;
 }
 
-.ui-play {
-  display: inline-block;
+.feature small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
   margin-top: 0.7em;
-  padding: 0.35em 1.3em;
-  border-radius: 2em;
-  background: var(--pink);
-  color: var(--ink);
-  font-size: 0.85em;
-  font-weight: 700;
-}
-
-.ui-label {
-  flex: none;
-  margin: 0;
   color: var(--lavender);
-  font-size: 0.85em;
+  font-size: 0.9em;
   font-weight: 700;
 }
 
-.ui-row {
+.feature em {
+  padding: 0.15em 0.4em;
+  border-radius: 0.25em;
+  box-shadow: inset 0 0 0 0.09em rgba(204, 194, 245, 0.6);
+  font-size: 0.8em;
+  font-style: normal;
+  line-height: 1;
+}
+
+.feature p {
+  margin: 0.8em 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.4;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.6em;
+  margin-top: 1.2em;
+}
+
+.buttons span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 2.6em;
+  padding: 0 1.5em;
+  border-radius: 0.4em;
+  background: rgba(255, 255, 255, 0.2);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.buttons span:first-child {
+  background: #fff;
+  color: var(--ink);
+}
+
+.buttons svg {
+  width: 1.15em;
+  margin-top: -0.14em; /* level with the capitals, which sit high in the line box */
+  stroke-width: 2.6;
+}
+
+/* the play triangle is filled */
+.buttons span:first-child path {
+  fill: currentColor;
+}
+
+.label {
+  flex: none;
+  margin: 1.6em 0 0.7em;
+  color: #fff;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.label i {
+  color: var(--lavender);
+  font-style: normal;
+}
+
+.row {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  flex: none;
+  grid-auto-columns: 8em;
+  grid-auto-flow: column;
   gap: 0.8em;
 }
 
-.ui-card {
+.card {
   position: relative;
 }
 
-.ui-progress {
+/* No poster shadows in here: they cannot be seen at this size, and they slowed the zoom */
+.ui .card > :first-child {
+  box-shadow: none;
+}
+
+.progress {
   position: absolute;
   left: 6%;
   right: 6%;
   bottom: 5%;
-  height: 0.28em;
+  height: 0.3em;
   overflow: hidden;
   border-radius: 999px;
   background: rgba(12, 13, 27, 0.72);
 }
 
-.ui-progress i {
+.progress i {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--pink), var(--gold));
+  background: var(--pink);
 }
 
-/* No poster shadows in here: at this size they cannot be seen, but the TV is redrawn on every frame while it
-   shrinks, and seven wide blurs made that a third slower. Two classes, so it wins over the poster's own rule. */
-.ui .ui-row .ui-card > :first-child {
-  box-shadow: none;
+/* Status bar (phone and tablet) */
+.status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
 }
 
-/* Per device */
+.status svg {
+  width: 4.6em;
+  fill: currentColor;
+  stroke: none;
+}
+
+.status rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.status span {
+  margin-left: 0.4em;
+}
+
+.island {
+  position: absolute;
+  left: 50%;
+  top: 0.75em;
+  width: 8.4em;
+  height: 2.5em;
+  margin-left: -4.2em;
+  border-radius: 2em;
+  background: #000;
+}
+
+/* TV, 1em = 24px on a 1920px screen: the film fills the screen, the copy on its left, a row along the bottom with
+   the first poster in focus */
+.ui.tv {
+  padding: 1.8em 0 0 4em;
+  background: var(--ink); /* plain, so the backdrop fades into it without a seam */
+  font-size: 1.25cqw;
+}
+
+.tv .backdrop {
+  inset: 0 0 0 25%;
+}
+
+.tv .backdrop::after {
+  background:
+    linear-gradient(90deg, var(--ink), rgba(12, 13, 27, 0) 40%),
+    linear-gradient(rgba(12, 13, 27, 0) 45%, var(--ink) 80%);
+}
+
+.tv .top {
+  padding-right: 4em;
+}
+
+.tv .me {
+  width: 2.3em;
+  height: 2.3em;
+}
+
+.tv .feature {
+  width: 27em;
+  margin-top: 5em;
+}
+
+.tv .feature b {
+  font-size: 5em;
+}
+
+.tv .feature small {
+  font-size: 1em;
+}
+
+.tv .label {
+  position: relative;
+  margin-top: 2.4em;
+}
+
+.tv .row {
+  position: relative;
+  grid-auto-columns: 8.6em;
+  gap: 1.2em;
+}
+
+.tv .card:first-child {
+  border-radius: 0.45em;
+  outline: 0.2em solid #fff;
+  outline-offset: 0.3em;
+}
+
+/* Laptop, 1em = 14.4px on a 1440px screen: the web app, with the libraries in a sidebar */
+.ui.laptop {
+  flex-direction: row;
+  font-size: 1cqw;
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.25em;
+  width: 15em;
+  padding: 1.8em 1em;
+  background: rgba(5, 6, 13, 0.6);
+  box-shadow: inset -0.07em 0 rgba(204, 194, 245, 0.12);
+  color: rgba(204, 194, 245, 0.75);
+  font-weight: 700;
+}
+
+.side .logo {
+  margin: 0 0 1.8em 0.8em;
+}
+
+.side > span {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 0.8em;
+  border-radius: 0.5em;
+}
+
+.side .on {
+  background: rgba(255, 178, 198, 0.14);
+  color: #fff;
+}
+
+.side .on svg {
+  color: var(--pink);
+}
+
+.side .settings {
+  margin-top: auto;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5em 2.4em 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  width: 30em;
+  margin-right: auto;
+  padding: 0.7em 1.1em;
+  border-radius: 2em;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(204, 194, 245, 0.6);
+}
+
+.laptop .banner {
+  height: 29em;
+  margin-top: 1.5em;
+  padding: 2.6em;
+  border-radius: 1em;
+}
+
+.laptop .feature {
+  width: 30em;
+}
+
+.laptop .feature b {
+  font-size: 4em;
+}
+
+.laptop .row {
+  grid-auto-columns: 10.4em;
+  gap: 1em;
+}
+
+/* Tablet, 1em = 15pt on a 1000pt-wide iPad: status bar, a floating tab bar, a wide featured card */
 .ui.tablet {
-  font-size: 3cqw;
+  font-size: 1.5cqw;
 }
 
-.tablet .ui-row {
-  grid-template-columns: repeat(5, 1fr);
+.tablet .status {
+  height: 2.2em;
+  padding: 0.2em 1.6em 0;
+  font-size: 0.9em;
 }
 
+.tablet .top {
+  padding: 0.5em 1.6em;
+}
+
+.tablet .banner {
+  height: 22em;
+  margin: 0.8em 1.6em 0;
+  padding: 2em;
+  border-radius: 1em;
+}
+
+.tablet .feature {
+  width: 24em;
+}
+
+.tablet .label {
+  margin-left: 1.6em;
+}
+
+.tablet .row {
+  padding: 0 1.6em;
+  grid-auto-columns: 7.6em;
+}
+
+/* Phone, 1em = 15pt on a 375pt-wide phone: title and icons, library chips, a tall featured card and a tab bar */
 .ui.phone {
-  padding: 2.4em 1em 1em;
-  font-size: 6.6cqw;
+  font-size: 4cqw;
 }
 
-.phone .ui-top span,
-.phone .ui-feature small {
-  display: none;
+.phone .status {
+  height: 3.4em;
+  padding: 0.35em 1.6em 0 2.1em;
 }
 
-.phone .ui-feature {
-  flex-basis: 32%;
-  padding: 1em;
+/* On a phone the mock-up opens filling the real screen, under the real status bar: its own comes in as it shrinks */
+@media (max-aspect-ratio: 4/5) and (max-width: 700px) {
+  .phone .status,
+  .phone .island {
+    opacity: var(--ee);
+  }
 }
 
-.phone .ui-row {
-  grid-template-columns: repeat(3, 1fr);
+.phone .top {
+  gap: 1.1em;
+  padding: 0.5em 1.07em;
+}
+
+.phone .top b {
+  margin: 0 auto 0 -0.35em;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.75em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.phone .me {
+  width: 1.9em;
+  height: 1.9em;
+}
+
+.chips {
+  display: flex;
+  flex: none;
+  gap: 0.55em;
+  padding: 0.45em 1.07em 0.9em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.chips span {
+  padding: 0.35em 1em;
+  border-radius: 2em;
+  box-shadow: inset 0 0 0 0.07em rgba(204, 194, 245, 0.35);
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+.phone .banner {
+  height: 24em;
+  margin: 0 1.07em;
+  padding: 1.1em;
+  border-radius: 0.8em;
+  text-align: center;
+}
+
+.phone .backdrop {
+  inset: 0;
+}
+
+.phone .backdrop img {
+  object-position: 38% 50%;
+}
+
+.phone .backdrop::after {
+  background: linear-gradient(rgba(12, 13, 27, 0) 40%, rgba(12, 13, 27, 0.9));
+}
+
+.phone .feature {
+  width: 100%;
+}
+
+.phone .feature b {
+  font-size: 3.2em;
+}
+
+.phone .feature small {
+  justify-content: center;
+  font-size: 0.85em;
+}
+
+.phone .buttons span {
+  flex: 1;
+}
+
+.phone .label {
+  margin: 1.3em 1.07em 0.6em;
+}
+
+.phone .row {
+  padding: 0 1.07em;
+  grid-auto-columns: 6.6em;
+  gap: 0.55em;
+}
+
+.tabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.7em 0.8em 2.4em;
+  background: linear-gradient(rgba(12, 13, 27, 0), var(--ink) 30%);
+}
+
+.tabs span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  color: rgba(204, 194, 245, 0.6);
+  font-size: 0.68em;
+  font-weight: 700;
+}
+
+.tabs svg {
+  width: 2.3em;
+}
+
+.tabs .on {
+  color: #fff;
+}
+
+.tabs .on path {
+  fill: currentColor;
+}
+
+/* The home indicator */
+.tabs::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.55em;
+  width: 9em;
+  height: 0.33em;
+  margin-left: -4.5em;
+  border-radius: 1em;
+  background: #fff;
 }
