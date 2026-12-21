@@ -109,7 +109,8 @@
 }
 
 /* Landscape line-up: the TV at the back, the laptop over its bottom left corner and the phone over its bottom right.
-   Places in % of the line-up (16:9); the laptop's --fx, --fy from its centre (0.26, 0.4175) to the box's (0.5, 0.28125). */
+   Places in % of the line-up (16:9); the laptop's --fx, --fy from its centre (0.26, 0.4175) to the box's (0.5, 0.28125)
+   (on landscape screens it is placed below, by its bottom). */
 .dev-tv {
   z-index: 1;
   left: 24%;
@@ -192,6 +193,44 @@
 
   to {
     translate: 0 0.45cqw;
+  }
+}
+
+/* Landscape screens (desktops, laptops, tablets on their side) open on the laptop as the app itself, then it shrinks
+   and rounds into a laptop. The laptop has the screen's own shape: its picture is 38.6% of the line-up wide (inside a
+   0.7cqw frame, 1.1cqw at the bottom), so at --fill it is the screen's width (--box is the smaller of 80vw and 104vh;
+   tan(atan2()) divides the two lengths), and its height is the screen's over --fill, turning 16:10 as it shrinks. Its bottom stays on the line-up's
+   (96.44% down), centred at 26% across; --fx and --oy move its picture's centre to the line-up's. Like the phone on
+   phones, it is drawn at that full size (--base) and shrunk into place, so its text is sharp and placed right. */
+@media not (max-aspect-ratio: 4/5) {
+  .screens-stage {
+    --fill: max(3.2383, tan(atan2(100vw, 40.144vh)));
+  }
+
+  .dev-laptop {
+    /* its height in the line-up: the screen's shape as it opens, a 16:10 laptop (picture 24.125% of the line-up
+       high) once in place */
+    --lh: calc(100dvh / var(--fill) * (1 - var(--ee)) + 0.24125 * var(--box) * var(--ee) + 1.8cqw);
+    --base: var(--fill);
+    left: calc(26% - 20% * var(--base));
+    top: calc(96.44% - var(--lh) / 2 * (1 + var(--base)));
+    width: calc(40% * var(--base));
+    height: calc(var(--lh) * var(--base));
+    aspect-ratio: auto;
+    border-width: calc(0.7cqw * var(--base)) calc(0.7cqw * var(--base)) calc(1.1cqw * var(--base));
+    border-radius: calc(1.1cqw * var(--base) * min(1, var(--ee) * 2))
+      calc(1.1cqw * var(--base) * min(1, var(--ee) * 2)) 0 0;
+    box-shadow:
+      0 calc(2cqw * var(--base)) calc(5cqw * var(--base)) rgba(0, 0, 0, 0.6),
+      0 0 0 calc(0.14cqw * var(--base)) rgba(204, 194, 245, 0.16);
+    --fy: 0;
+    --oy: calc(var(--lh) / 2 - 0.26123 * var(--box) + 0.2cqw * var(--base));
+  }
+
+  .dev-laptop::after {
+    top: calc(100% + 1.1cqw * var(--base));
+    height: calc(1.4cqw * var(--base));
+    border-radius: 0 0 calc(1.4cqw * var(--base)) calc(1.4cqw * var(--base));
   }
 }
 
