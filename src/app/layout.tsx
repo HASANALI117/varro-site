@@ -22,10 +22,18 @@ const sans = localFont({
   variable: '--font-sans',
 });
 
+const TITLE = { default: 'Varro: your media server, everywhere', template: '%s · Varro' };
+const DESCRIPTION =
+  'Varro is a personal media server. Free at home. Varro Remote and Varro Pass add remote streaming, offline downloads, parental controls and backup.';
+
+// Link previews: the image is app/opengraph-image.jpg, made absolute against metadataBase
 export const metadata: Metadata = {
-  title: { default: 'Varro: your media server, everywhere', template: '%s · Varro' },
-  description:
-    'Varro is a personal media server. Free at home. Varro Remote and Varro Pass add remote streaming, offline downloads, parental controls and backup.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://varro.hasanali117.org'),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: 'Varro',
+  openGraph: { type: 'website', siteName: 'Varro', locale: 'en_GB', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 export const viewport: Viewport = { themeColor: '#0c0d1b' };
 
