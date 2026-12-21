@@ -54,16 +54,13 @@
   clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 56%, 50% 100%, 0 56%);
 }
 
-/* The profile photo */
+/* The profile picture: a cartoon avatar on a rounded square, as streaming apps use */
 .me {
   flex: none;
   width: 2em;
   height: 2em;
-  border-radius: 50%;
-  background:
-    url('../../assets/art/avatar.jpg') 50% 30% / cover,
-    linear-gradient(135deg, var(--pink), var(--gold));
-  box-shadow: 0 0 0 0.12em rgba(255, 255, 255, 0.85);
+  border-radius: 0.3em;
+  background: url('../../assets/art/avatar.svg') 50% / cover;
 }
 
 /* A pill of sections with the current one in white (TV) */
@@ -419,12 +416,28 @@
 
 /* Phone, 1em = 15pt on a 375pt-wide phone: title and icons, library chips, a tall featured card and a tab bar */
 .ui.phone {
+  padding-bottom: 6em; /* room for the tab bar, which floats over the bottom */
   font-size: 4cqw;
 }
 
 .phone .status {
   height: 3.4em;
   padding: 0.35em 1.6em 0 2.1em;
+}
+
+/* On a phone the scene opens on the app itself, filling the real screen under the real status bar: the phone's own
+   status bar and home bar come in as it shrinks into a phone (--ee, from <Screens />) */
+@media (max-aspect-ratio: 4/5) and (max-width: 700px) {
+  .phone .status {
+    height: calc(3.4em * var(--ee, 1));
+    overflow: hidden;
+  }
+
+  .phone .status,
+  .phone .island,
+  .phone .tabs::after {
+    opacity: var(--ee, 1);
+  }
 }
 
 .phone .top {
@@ -464,7 +477,10 @@
 }
 
 .phone .banner {
-  height: 24em;
+  /* the phone has the shape of the screen it is seen on: on a short one the card gives up height, so the row still
+     shows above the tab bar */
+  flex: 0 1 24em;
+  min-height: 15em;
   margin: 0 1.07em;
   padding: 1.1em;
   border-radius: 0.8em;

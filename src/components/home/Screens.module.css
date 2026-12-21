@@ -82,13 +82,14 @@
   --fx: 0;
   --fy: 0;
   --oy: 0px; /* and, opening, this much lower */
+  --base: 1; /* the scale it is drawn at, in its place in the line-up */
   --slide: translate(calc((1 - var(--a)) * var(--sx)), calc((1 - var(--a)) * var(--sy)))
     rotate(calc((1 - var(--a)) * var(--rot)));
   --zoom: translate(
       calc((1 - var(--ee)) * var(--fx) * var(--box)),
       calc((1 - var(--ee)) * (var(--fy) * var(--box) + var(--oy)))
     )
-    scale(pow(var(--fill), 1 - var(--ee))); /* shrinks at a steady rate of halving */
+    scale(calc(pow(var(--fill), 1 - var(--ee)) / var(--base))); /* shrinks at a steady rate of halving */
 
   position: absolute;
   transform: var(--slide);
@@ -202,16 +203,17 @@
   }
 }
 
-/* Phones: opens on the phone, filling the screen, then a taller line-up: the laptop and the phone over the bottom of
-   the TV. Places in % of the line-up (20:19); --fx, --fy from the phone's centre (0.84, 0.6833) to the box's
-   (0.5, 0.475). It opens as the app itself: the phone's picture (21.43vw by 46.5vw, inside a 0.564vw frame) covers
-   the screen, square, with the frame just outside it; then it shrinks and rounds into a phone. --fill is the larger
-   of filling the width (4.666) and the height (tan(atan2()) divides the two lengths); a picture taller than the
-   screen is lowered by --oy to start at the screen's top edge, so only its bottom is cut off by the stage. */
+/* Phones: opens as the app itself, filling the screen, then shrinks and rounds into a phone in a taller line-up: the
+   laptop and the phone over the bottom of the TV. Places in % of the line-up (20:19, 94vw by 89.3vw).
+   The phone has the screen's own shape: its picture is 21.432% of the screen each way (inside a 0.564vw frame), so
+   at --fill (100 / 21.432) it is exactly the screen, square, with the frame just outside. Its bottom sits 1.4% above
+   the line-up's (88.05vw down); --fx and --oy move its centre to the line-up's (47vw, 44.65vw).
+   It is drawn at that full size (--base) and shrunk into the line-up, not drawn small and blown up: tiny text is
+   placed to the whole pixel, which the zoom would turn into labels sitting visibly off-centre, and soft. */
 @media (max-aspect-ratio: 4/5) and (max-width: 700px) {
   .screens-stage {
     --half: 0.475;
-    --fill: max(4.666, tan(atan2(100dvh, 46.502vw)));
+    --fill: 4.666;
   }
 
   .devices {
@@ -232,13 +234,21 @@
   }
 
   .dev-phone {
-    left: 72%;
-    top: 45.26%;
-    width: 24%;
+    --ph: calc(21.432dvh + 1.128vw); /* its height in the line-up */
+    --base: var(--fill);
+    /* its place in the line-up, centred at (84%, 98.6% - --ph / 2), --base times over */
+    left: calc(84% - 12% * var(--base));
+    top: calc(98.6% - var(--ph) / 2 * (1 + var(--base)));
+    width: calc(24% * var(--base));
+    height: calc(var(--ph) * var(--base));
+    aspect-ratio: auto;
+    border-width: calc(0.6cqw * var(--base));
+    border-radius: calc(1.6cqw * var(--base) * min(1, var(--ee) * 2));
+    box-shadow:
+      0 calc(2cqw * var(--base)) calc(5cqw * var(--base)) rgba(0, 0, 0, 0.6),
+      0 0 0 calc(0.14cqw * var(--base)) rgba(204, 194, 245, 0.16);
     --fx: -0.34;
-    --fy: -0.2083;
-    --oy: max(0px, var(--fill) * 23.251vw - 50dvh);
-    border-radius: calc(1.6cqw * min(1, var(--ee) * 2));
+    --oy: calc(var(--ph) / 2 - 43.4vw);
     transform: var(--zoom);
   }
 }
