@@ -96,41 +96,18 @@
   font-size: 1.1rem;
 }
 
-/* Phones: a square photo with the copy underneath it */
 @media (max-width: 700px) {
   .card {
-    height: auto;
+    height: 72vh;
     border-radius: 20px;
   }
 
-  /* !important: next/image's fill sets these inline */
-  .card-photo {
-    position: relative !important;
-    height: auto !important;
-    aspect-ratio: 1;
-  }
-
+  /* Copy sits at the bottom of the card on phones, so the scrim does too */
   .card::before {
-    display: none;
+    background: linear-gradient(rgba(12, 13, 27, 0) 30%, rgba(12, 13, 27, 0.92) 75%);
   }
 
-  /* in the flow under the photo; its panel covers the photo's zoom overflow, so only the copy fades in */
   .card-body {
-    position: relative;
-    inset: auto;
-    max-width: none;
-    padding: 24px 24px 28px;
-    background: var(--panel);
-    opacity: 1;
-    translate: none;
-  }
-
-  .card-body > * {
-    opacity: var(--b);
-    translate: 0 calc((1 - var(--be)) * 24px);
-  }
-
-  .card h3 {
-    margin-bottom: 12px;
+    right: 24px;
   }
 }
