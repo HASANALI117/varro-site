@@ -1,5 +1,5 @@
-/* Every screen: the device it is being viewed on fills the view (a laptop, a tablet or a phone, by the screen's
-   shape), then shrinks into a line-up as the others slide in */
+/* Every screen: the device it is being viewed on fills the view (the laptop, or the phone on phones), then
+   shrinks into a line-up as the others slide in */
 
 .screens {
   --p: 1;
@@ -13,8 +13,8 @@
 
 .screens-stage {
   --e: clamp(0, var(--p) / 0.5, 1); /* TV shrinks into place */
-  --d1: clamp(0, (var(--p) - 0.14) / 0.36, 1); /* laptop */
-  --d2: clamp(0, (var(--p) - 0.2) / 0.36, 1); /* tablet */
+  --d1: clamp(0, (var(--p) - 0.14) / 0.36, 1); /* TV */
+  --d2: clamp(0, (var(--p) - 0.2) / 0.36, 1); /* laptop */
   --d3: clamp(0, (var(--p) - 0.26) / 0.36, 1); /* phone */
   --tc: clamp(0, (var(--p) - 0.42) / 0.16, 1); /* title and note */
 
@@ -24,7 +24,7 @@
   --d2e: calc(1 - pow(1 - var(--d2), 3));
   --d3e: calc(1 - pow(1 - var(--d3), 3));
   --tce: calc(1 - pow(1 - var(--tc), 3));
-  --fill: 4.8; /* scale at which the opening device fills the screen */
+  --fill: 4.44; /* scale at which the opening device fills the screen */
   --box: min(80vw, 104vh); /* width of the line-up, centred on the screen */
   --half: 0.28; /* half the line-up's height, in --box */
 
@@ -105,9 +105,11 @@
   container-type: size;
 }
 
+/* Landscape line-up: the TV at the back, the laptop over its bottom left corner and the phone over its bottom right.
+   Places in % of the line-up (16:9); the laptop's --fx, --fy from its centre (0.26, 0.4175) to the box's (0.5, 0.28125). */
 .dev-tv {
   z-index: 1;
-  left: 20%;
+  left: 24%;
   top: 2%;
   width: 60%;
   aspect-ratio: 16 / 9;
@@ -129,17 +131,17 @@
 
 .dev-laptop {
   z-index: 2;
-  left: 2%;
-  top: 50%;
-  width: 37%;
+  left: 6%;
+  top: 52%;
+  width: 40%;
   aspect-ratio: 16 / 10;
   border-width: 0.7cqw 0.7cqw 1.1cqw;
   border-radius: 1.1cqw 1.1cqw 0 0;
   --a: var(--d2e);
   --sx: -70vw;
   --rot: -5deg;
-  --fx: 0.295;
-  --fy: -0.1156;
+  --fx: 0.24;
+  --fy: -0.13625;
 
   /* landscape screens (laptops, desktops) open on the laptop */
   transform: var(--zoom);
@@ -156,26 +158,11 @@
   background: linear-gradient(#55577c, #1a1b33 55%, #0b0c18);
 }
 
-.dev-tablet {
-  z-index: 2;
-  left: 63%;
-  top: 57%;
-  width: 22%;
-  aspect-ratio: 4 / 3;
-  border-width: 0.9cqw;
-  border-radius: 1.6cqw;
-  --a: var(--d2e);
-  --sx: 60vw;
-  --rot: 5deg;
-  --fx: -0.24;
-  --fy: -0.1219;
-}
-
 .dev-phone {
   z-index: 3;
-  left: 87%;
-  top: 51%;
-  width: 10%;
+  left: 80%;
+  top: 48%;
+  width: 13%;
   aspect-ratio: 9 / 19;
   border-width: 0.6cqw;
   border-radius: 1.6cqw;
@@ -186,14 +173,8 @@
 
 /* Idle float while the line-up is on screen, each device at its own pace */
 :global(.motion) .screens:global(.live) .dev-laptop,
-:global(.motion) .screens:global(.live) .dev-tablet,
 :global(.motion) .screens:global(.live) .dev-phone {
   animation: float 5s ease-in-out infinite alternate;
-}
-
-:global(.motion) .screens:global(.live) .dev-tablet {
-  animation-duration: 6.5s;
-  animation-delay: -2s;
 }
 
 :global(.motion) .screens:global(.live) .dev-phone {
@@ -211,62 +192,48 @@
   }
 }
 
-/* Portrait screens (tablets): the line-up uses the full width and opens on the tablet, as wide as the screen */
+/* Portrait screens (tablets): the line-up uses the full width, and the laptop opens filling the screen's height */
 @media (max-aspect-ratio: 4/5) {
   .screens-stage {
     --box: 94vw;
-    --fill: 5;
-  }
-
-  .dev-laptop {
-    transform: var(--slide);
-  }
-
-  .dev-tablet {
-    transform: var(--zoom);
+    --fill: 5.8;
   }
 }
 
-/* Phones: opens on the phone, filling the screen, then a taller line-up: the TV over a row of the other three.
-   Places in % of the line-up (25:29); --fx, --fy from the phone's centre (0.87, 0.888) to the box's (0.5, 0.58). */
+/* Phones: opens on the phone, filling the screen, then a taller line-up: the laptop and the phone over the bottom of
+   the TV. Places in % of the line-up (20:19); --fx, --fy from the phone's centre (0.84, 0.6833) to the box's
+   (0.5, 0.475). */
 @media (max-aspect-ratio: 4/5) and (max-width: 700px) {
   .screens-stage {
-    --half: 0.58;
-    --fill: 5.2;
+    --half: 0.475;
+    --fill: 4.77;
   }
 
   .devices {
-    aspect-ratio: 25 / 29;
+    aspect-ratio: 20 / 19;
   }
 
   .dev-tv {
     left: 4%;
-    top: 1.72%;
+    top: 1.48%;
     width: 92%;
   }
 
   .dev-laptop {
-    left: 2%;
-    top: 71.77%;
-    width: 46%;
-  }
-
-  .dev-tablet {
-    left: 50%;
-    top: 81.03%;
-    width: 24%;
-    --a: var(--d3e);
+    left: 4%;
+    top: 50.53%;
+    width: 60%;
     transform: var(--slide);
   }
 
-  /* under the others while it is big, so they are seen sliding in */
+  /* under the others while it is big, so they are seen sliding in; in front once it has shrunk into place */
   .dev-phone {
-    z-index: 0;
-    left: 76%;
-    top: 56.55%;
-    width: 22%;
-    --fx: -0.37;
-    --fy: -0.308;
+    z-index: calc(round(down, var(--ee) * 1.02, 1) * 3);
+    left: 72%;
+    top: 45.26%;
+    width: 24%;
+    --fx: -0.34;
+    --fy: -0.2083;
     transform: var(--zoom);
   }
 }

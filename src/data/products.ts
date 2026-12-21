@@ -19,7 +19,7 @@ export const PRODUCTS: Product[] = [
     features: [
       ['Stream your library on your home network', true],
       ['Unlimited libraries and family profiles', true],
-      ['Watch on TV, phone, tablet and browser', true],
+      ['Watch on TV, phone, tablet and laptop', true],
       ['Remote access when you are away from home', false],
       ['Offline downloads to your devices', false],
       ['Parental controls for children', false],

@@ -1,7 +1,7 @@
 import AppMockup from './AppMockup';
 import styles from './Screens.module.css';
 
-const DEVICES = ['tv', 'laptop', 'tablet', 'phone'] as const;
+const DEVICES = ['tv', 'laptop', 'phone'] as const;
 
 /** Every screen: the TV fills the view, then shrinks into a line-up as the others slide in. */
 export default function Screens() {
@@ -21,7 +21,7 @@ export default function Screens() {
           ))}
         </div>
         <p className={styles['screens-note']}>
-          TV, phone, tablet and browser. Unlimited libraries and a profile for everyone in the family.
+          TV, phone, tablet and laptop. Unlimited libraries and a profile for everyone in the family.
         </p>
       </div>
     </section>

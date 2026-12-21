@@ -66,7 +66,7 @@
   box-shadow: 0 0 0 0.12em rgba(255, 255, 255, 0.85);
 }
 
-/* A pill of sections with the current one in white (TV and tablet) */
+/* A pill of sections with the current one in white (TV) */
 .menu {
   display: flex;
   align-items: center;
@@ -244,7 +244,7 @@
   background: var(--pink);
 }
 
-/* Status bar (phone and tablet) */
+/* Status bar (phone) */
 .status {
   display: flex;
   flex: none;
@@ -263,10 +263,6 @@
   stroke: currentColor;
   stroke-width: 1;
   opacity: 0.45;
-}
-
-.status span {
-  margin-left: 0.4em;
 }
 
 .island {
@@ -419,41 +415,6 @@
 .laptop .row {
   grid-auto-columns: 10.4em;
   gap: 1em;
-}
-
-/* Tablet, 1em = 15pt on a 1000pt-wide iPad: status bar, a floating tab bar, a wide featured card */
-.ui.tablet {
-  font-size: 1.5cqw;
-}
-
-.tablet .status {
-  height: 2.2em;
-  padding: 0.2em 1.6em 0;
-  font-size: 0.9em;
-}
-
-.tablet .top {
-  padding: 0.5em 1.6em;
-}
-
-.tablet .banner {
-  height: 22em;
-  margin: 0.8em 1.6em 0;
-  padding: 2em;
-  border-radius: 1em;
-}
-
-.tablet .feature {
-  width: 24em;
-}
-
-.tablet .label {
-  margin-left: 1.6em;
-}
-
-.tablet .row {
-  padding: 0 1.6em;
-  grid-auto-columns: 7.6em;
 }
 
 /* Phone, 1em = 15pt on a 375pt-wide phone: title and icons, library chips, a tall featured card and a tab bar */

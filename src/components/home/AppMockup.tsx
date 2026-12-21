@@ -7,7 +7,7 @@ import { featuredBackdrop, filmPosters } from '@/lib/films';
 import styles from './AppMockup.module.css';
 import Poster from './Poster';
 
-type Device = 'tv' | 'laptop' | 'tablet' | 'phone';
+type Device = 'tv' | 'laptop' | 'phone';
 
 // The same seed gives every device the same library
 const ROW = posters(5, 8);
@@ -40,7 +40,7 @@ export default function AppMockup({ device }: { device: Device }) {
   const real = pickPosters(filmPosters(), ROW.length);
   // Show the featured film backdrop only alongside the real poster set.
   const backdrop = real.length ? featuredBackdrop() : undefined;
-  const Layout = { tv: Tv, laptop: Laptop, tablet: Tablet, phone: Phone }[device];
+  const Layout = { tv: Tv, laptop: Laptop, phone: Phone }[device];
   return (
     <div className={`${styles.ui} ${styles[device]}`}>
       <Layout real={real} backdrop={backdrop} />
@@ -118,32 +118,6 @@ function Laptop({ real, backdrop }: Props) {
   );
 }
 
-/** Tablet: status bar, a floating tab bar at the top, a wide featured card and a row off the edge. */
-function Tablet({ real, backdrop }: Props) {
-  return (
-    <>
-      <StatusBar date />
-      <div className={styles.top}>
-        <Logo />
-        <nav className={styles.menu}>
-          <span className={styles.on}>Home</span>
-          <span>Movies</span>
-          <span>Shows</span>
-          <span>Libraries</span>
-        </nav>
-        <Icon name="search" />
-        <i className={styles.me} />
-      </div>
-      <div className={styles.banner}>
-        <Backdrop src={backdrop} />
-        <Feature backdrop={backdrop} />
-      </div>
-      <Row real={real} label="Continue watching" />
-      <Row real={real} label="Recently added" from={3} />
-    </>
-  );
-}
-
 /** Phone: status bar, title and icons, library chips, a tall featured card, a row off the edge and a tab bar. */
 function Phone({ real, backdrop }: Props) {
   const tabs = [
@@ -198,11 +172,11 @@ const Backdrop = ({ src }: { src?: string }) => (
   <div className={styles.backdrop}>{src && <Image src={src} alt="" fill sizes="100vw" />}</div>
 );
 
-function StatusBar({ date }: { date?: boolean }) {
+function StatusBar() {
   return (
     <div className={styles.status}>
-      <b>9:41{date && <span> Mon 21 Dec</span>}</b>
-      {!date && <i className={styles.island} />}
+      <b>9:41</b>
+      <i className={styles.island} />
       <svg viewBox="0 0 66 12">
         <path d="M1 8h3v4H1zm4.5-2h3v6h-3zM10 3.5h3V12h-3zM14.5 1h3v11h-3zM28 12l-2.2-2.6a3.4 3.4 0 0 1 4.4 0zm-4.6-5.4a7 7 0 0 1 9.2 0l-1.4 1.6a5 5 0 0 0-6.4 0zM21 3.8a10.6 10.6 0 0 1 14 0l-1.4 1.6a8.5 8.5 0 0 0-11.2 0zM43 3h15v6H43z" />
         <rect x="41" y="1" width="21" height="10" rx="2.8" />
