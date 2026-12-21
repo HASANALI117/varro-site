@@ -196,8 +196,59 @@
   width: 100%;
 }
 
+/* Phones and tablets: a carousel running the full width of the screen. Pass starts in the middle (BillingSwitch
+   scrolls to it) with Free and Remote peeking in at the sides, dimmed and fading out at the screen edges. */
 @media (max-width: 900px) {
   .plans {
-    grid-template-columns: 1fr;
+    position: relative;
+    display: flex;
+    gap: 14px;
+    margin: 0 -24px;
+    padding: 12px calc(50vw - min(36vw, 190px)) 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  .plans::-webkit-scrollbar {
+    display: none;
+  }
+
+  .plan {
+    flex: 0 0 min(72vw, 380px);
+    scroll-snap-align: center;
+  }
+
+  /* Free, Pass, Remote: the main plan in the middle */
+  .plan[data-plan='remote'] {
+    order: 1;
+  }
+
+  /* the cards either side are dimmed, by how far they are from the middle */
+  @supports (animation-timeline: view()) {
+    .plan::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      z-index: 2;
+      border-radius: inherit;
+      background: var(--ink);
+      pointer-events: none;
+      animation: side-dim linear both;
+      animation-timeline: view(x);
+    }
+  }
+}
+
+@keyframes side-dim {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+
+  50% {
+    opacity: 0;
   }
 }

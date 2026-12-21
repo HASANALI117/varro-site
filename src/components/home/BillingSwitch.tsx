@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import buttons from '@/components/ui/buttons.module.css';
 import { bhd, type Billing, NOTE, PERIOD, type Product, PRODUCTS } from '@/data/products';
@@ -16,6 +16,14 @@ const BILLINGS: [Billing, string][] = [
 /** The billing period switch and the three plan cards it prices. */
 export default function BillingSwitch() {
   const [billing, setBilling] = useState<Billing>('monthly');
+  const plans = useRef<HTMLDivElement>(null);
+  // Where the cards are a carousel (phones and tablets), start on the main plan, in the middle
+  useEffect(() => {
+    const row = plans.current;
+    const main = row?.querySelector<HTMLElement>('[data-featured]');
+    if (row && main && row.scrollWidth > row.clientWidth)
+      row.scrollLeft = main.offsetLeft + main.offsetWidth / 2 - row.clientWidth / 2;
+  }, []);
   return (
     <>
       <div className={styles.billing} data-reveal role="group" aria-label="Billing period">
@@ -26,7 +34,7 @@ export default function BillingSwitch() {
           </button>
         ))}
       </div>
-      <div className={styles.plans} data-reveal="group">
+      <div ref={plans} className={styles.plans} data-reveal="group">
         {PRODUCTS.map((p) => (
           <PlanCard key={p.id} product={p} billing={billing} />
         ))}
@@ -64,7 +72,11 @@ function PlanCard({ product: p, billing }: { product: Product; billing: Billing 
   }
 
   return (
-    <article className={p.featured ? `${styles.plan} ${styles.featured}` : styles.plan}>
+    <article
+      className={p.featured ? `${styles.plan} ${styles.featured}` : styles.plan}
+      data-plan={p.id}
+      data-featured={p.featured || undefined}
+    >
       <div className={styles['plan-head']}>
         <h3>{p.name}</h3>
         {p.featured && <span className={styles.badge}>Best value</span>}
