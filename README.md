@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<h3 align="center">The web platform for Varro, your personal media server.</h3>
+<h3 align="center">Website for Varro, a Jellyfin client: homepage, plans and accounts.</h3>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ffb2c6?style=flat-square&labelColor=0c0d1b" /></a>
@@ -16,44 +16,17 @@
   <a href="https://github.com/HASANALI117/varro-plugin"><img alt="varro-plugin" src="https://img.shields.io/badge/plugin-varro--plugin-21254c?style=flat-square&labelColor=0c0d1b" /></a>
 </p>
 
-<p align="center">
-  <a href="#features">Features</a> &nbsp;&middot;&nbsp;
-  <a href="#ecosystem">Ecosystem</a> &nbsp;&middot;&nbsp;
-  <a href="#setup">Setup</a> &nbsp;&middot;&nbsp;
-  <a href="#scripts">Scripts</a> &nbsp;&middot;&nbsp;
-  <a href="#server-api">Server API</a> &nbsp;&middot;&nbsp;
-  <a href="#license">License</a>
-</p>
+---
+
+## About
+
+This is the marketing site and account service for Varro. It hosts the homepage and plans, handles sign-up and checkout, and lets a home server link to a Varro account so its owner and invited members can use Sign in with Varro.
+
+Built with Next.js 16 (App Router), Better Auth, Drizzle ORM and SQLite (libSQL).
 
 ---
 
-## Features
-
-| Area                   | What's included                                                                                                 |
-| :--------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| **Homepage & Plans**   | Marketing homepage, Varro Remote & Varro Pass plans, monthly/yearly billing toggle, and checkout flow.          |
-| **Accounts & Sharing** | Email/password authentication via Better Auth, subscription management, and inviting members to linked servers. |
-| **Server PIN Linking** | 4-character PIN linking flow (`/link`) connecting a home server to a Varro account.                             |
-| **Sign in with Varro** | One-time authorization code flow (`/authorize`) for signing owners and invitees into linked servers.            |
-| **Server Downloads**   | Dedicated `/download` page and packaging script for distributing the Varro Server bundle.                       |
-
-Built with **Next.js 16 (App Router)**, **Better Auth**, **Drizzle ORM**, and **SQLite (libSQL)**.
-
----
-
-## Ecosystem
-
-Varro is split across three repositories that work together on top of a standard Jellyfin `12.4` server:
-
-| Repository                                                                  | Role                                                                                      |
-| :-------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- |
-| **[`varro-site`](https://github.com/HASANALI117/varro-site)** _(this repo)_ | Website, accounts, plans, server PIN linking, and Sign in with Varro authorization.       |
-| **[`varro-web`](https://github.com/HASANALI117/varro-web)**                 | The web client served by Jellyfin (`--webdir dist`).                                      |
-| **[`varro-plugin`](https://github.com/HASANALI117/varro-plugin)**           | Jellyfin `12.4` server plugin that redeems Sign in with Varro codes into server sessions. |
-
----
-
-## Setup
+## Getting started
 
 ```bash
 git clone https://github.com/HASANALI117/varro-site.git
@@ -100,16 +73,10 @@ To populate `public/posters` with artwork for the titles in `src/data/films.ts`,
 
 ---
 
-## Server API
+## Related
 
-Public CORS-enabled routes used by home servers for PIN linking, plan status, and Sign in with Varro:
-
-| Route                                              | Response                                                              |
-| :------------------------------------------------- | :-------------------------------------------------------------------- |
-| `POST /api/pins` `{serverId, serverName, appUrl?}` | `{id, code, expiresAt}` (10-minute expiry)                            |
-| `GET /api/pins/:id`                                | `{status: 'pending' \| 'linked' \| 'expired', serverId?, accountId?}` |
-| `GET /api/servers/:serverId/plan`                  | `{linked, product: 'pass' \| 'remote' \| null, billing, renewsAt}`    |
-| `POST /api/servers/:serverId/sign-in` `{code}`     | `{userId, name, email, role: 'owner' \| 'member', ownerId}`           |
+- [varro-web](https://github.com/HASANALI117/varro-web): the Jellyfin web client
+- [varro-plugin](https://github.com/HASANALI117/varro-plugin): the Jellyfin server plugin for Sign in with Varro
 
 ---
 
