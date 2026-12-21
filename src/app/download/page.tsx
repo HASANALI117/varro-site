@@ -14,17 +14,17 @@ export const metadata: Metadata = {
   description: 'Download Varro Server for Windows and stream your personal media library on every screen.',
 };
 
-const SERVER_ZIP =
+const SERVER_SETUP =
   process.env.NEXT_PUBLIC_SERVER_DOWNLOAD_URL ??
-  'https://github.com/HASANALI117/varro-site/releases/latest/download/Varro-Server-win-x64.zip';
+  'https://github.com/HASANALI117/varro-site/releases/latest/download/Varro-Setup.exe';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:8096/web/';
 
 const STEPS = [
   {
     num: '01',
-    title: 'Unzip and launch',
-    body: 'Extract Varro-Server-win-x64.zip anywhere on your PC and open Varro.cmd. Everything runs self-contained with zero extra runtimes.',
+    title: 'Install and launch',
+    body: 'Run Varro-Setup.exe and follow the installer. Varro starts in the tray and opens in your browser, with everything it needs included.',
   },
   {
     num: '02',
@@ -59,7 +59,7 @@ export default function DownloadPage() {
             with instant upgrades whenever you travel.
           </p>
           <div className="actions">
-            <a className={buttons.btn} href={SERVER_ZIP}>
+            <a className={buttons.btn} href={SERVER_SETUP}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"
@@ -77,7 +77,7 @@ export default function DownloadPage() {
           </div>
           <ul className={styles.specs} aria-label="System highlights">
             <li>Windows 10 / 11 (64-bit)</li>
-            <li>Self-contained ZIP</li>
+            <li>One installer, nothing else to add</li>
             <li>Free at home forever</li>
           </ul>
         </div>
@@ -92,15 +92,15 @@ export default function DownloadPage() {
           <div className={styles['card-body']}>
             <h2>Varro Server for Windows</h2>
             <p className="muted">
-              Runs quietly on the PC that holds your films, shows and home videos. Unzip it and open{' '}
-              <code>Varro.cmd</code> — no extra setup or installers needed.
+              Runs quietly on the PC that holds your films, shows and home videos. Install it once and it starts
+              by itself whenever you sign in.
             </p>
             <ul className={styles['check-list']}>
               <li>Automatic poster artwork and metadata matching</li>
               <li>Unlimited libraries and family profiles</li>
               <li>Local web app on port 8096 out of the box</li>
             </ul>
-            <a className={buttons.btn} href={SERVER_ZIP}>
+            <a className={buttons.btn} href={SERVER_SETUP}>
               Download for Windows
             </a>
           </div>
