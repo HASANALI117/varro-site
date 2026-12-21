@@ -197,19 +197,18 @@
 }
 
 /* Phones and tablets: a carousel running the full width of the screen. Pass starts in the middle (BillingSwitch
-   scrolls to it) with Free and Remote peeking in at the sides, dimmed and fading out at the screen edges. */
+   scrolls to it) with Free and Remote peeking in at the sides, a little dimmed. */
 @media (max-width: 900px) {
   .plans {
     position: relative;
     display: flex;
-    gap: 14px;
+    gap: 10px;
     margin: 0 -24px;
-    padding: 12px calc(50vw - min(36vw, 190px)) 18px;
+    padding: 12px calc(50vw - min(37.5vw, 190px)) 18px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   }
 
   .plans::-webkit-scrollbar {
@@ -217,7 +216,7 @@
   }
 
   .plan {
-    flex: 0 0 min(72vw, 380px);
+    flex: 0 0 min(75vw, 380px);
     scroll-snap-align: center;
   }
 
@@ -245,10 +244,45 @@
 @keyframes side-dim {
   0%,
   100% {
-    opacity: 0.62;
+    opacity: 0.25;
   }
 
   50% {
     opacity: 0;
+  }
+}
+
+/* Phones: a shorter card, so the whole plan fits on the screen */
+@media (max-width: 700px) {
+  .plan {
+    padding: 20px 18px 18px;
+  }
+
+  .plan.featured {
+    padding-top: 96px;
+    background:
+      linear-gradient(rgba(24, 27, 56, 0.05) 20px, rgba(33, 37, 76, 0.82) 92px, var(--panel) 150px),
+      url('../../assets/art/pass-horizon.jpg') 50% 0 / 100% auto no-repeat,
+      var(--panel);
+  }
+
+  .price {
+    margin-top: 12px;
+    font-size: 2.2rem;
+  }
+
+  .period {
+    margin-top: 4px;
+    font-size: 0.86rem;
+  }
+
+  .plan ul {
+    margin: 14px 0 18px;
+  }
+
+  .plan li {
+    padding: 6px 0;
+    font-size: 0.86rem;
+    line-height: 1.35;
   }
 }
