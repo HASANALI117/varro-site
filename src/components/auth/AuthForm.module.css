@@ -20,5 +20,4 @@
 
 .switch a:hover {
   color: var(--pink-light);
-  text-decoration: underline;
 }

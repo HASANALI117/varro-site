@@ -119,6 +119,11 @@ h3 {
   flex-wrap: wrap;
 }
 
+/* Sign in and sign up are pages of their own, with their own logo in place of the nav */
+body:has(main[data-auth]) [data-nav] {
+  display: none;
+}
+
 /* Page sections: centred column; .bleed sections run full width */
 main > section {
   max-width: 1200px;
