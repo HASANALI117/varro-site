@@ -92,8 +92,8 @@ export default function DownloadPage() {
         <div className={styles.copy}>
           <h2 id="serverTitle">Varro Server for Windows</h2>
           <p className={styles.lead}>
-            Runs quietly on the PC that holds your films, shows and home videos. Install it once and it starts by
-            itself whenever you sign in.
+            Runs quietly on the PC that holds your films, shows and home videos. Install it once and it starts
+            by itself whenever you sign in.
           </p>
           <ul className={styles.included}>
             {INCLUDED.map((item) => (
@@ -136,8 +136,8 @@ export default function DownloadPage() {
         <div className={styles.copy}>
           <h2 id="screensTitle">Phones, tablets and TVs</h2>
           <p className={styles.lead}>
-            Open Varro straight in the browser on any device at home using the address your server shows at startup,
-            such as <code>http://living-room:8096</code>.
+            Open Varro straight in the browser on any device at home using the address your server shows at
+            startup, such as <code>http://living-room:8096</code>.
           </p>
           <ul className={styles.devices} aria-label="Supported devices">
             {DEVICES.map((device) => (
