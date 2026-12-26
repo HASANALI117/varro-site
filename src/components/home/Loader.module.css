@@ -1,0 +1,95 @@
+/* Loading screen (see Loader.tsx). On <html>: .loading while it is up, .intro from when the scene behind it is
+   there, both for the moment in between. */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 35; /* over the nav, under the film grain */
+  display: none;
+  place-items: center;
+  background: linear-gradient(189deg, #1f1f38, #18182d 30%, #111222 65%, var(--ink));
+  touch-action: none;
+}
+
+:global(.loading) .loader,
+:global(.intro) .loader {
+  display: grid;
+}
+
+/* The V of the logo (Hero.tsx has its path) as a faint line, and the light that crosses it */
+.mark {
+  position: relative;
+  width: 90px;
+  aspect-ratio: 790 / 690;
+  overflow: hidden;
+  background: rgba(204, 194, 245, 0.17);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 790 690'%3E%3Cpath d='M10 10 395 307 780 10V385L395 680 10 385Z' fill='none' stroke='%23000' stroke-width='12.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  animation: arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.light {
+  display: block;
+  width: 280%;
+  height: 100%;
+  margin-left: -90%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 178, 198, 0.75) 47%,
+    #fff 50%,
+    rgba(255, 214, 170, 0.8) 53%,
+    transparent 62%
+  );
+  animation: light 2s 0.15s cubic-bezier(0.45, 0.05, 0.35, 1) 4 both; /* the page has opened by the 4th round */
+}
+
+/* Once the light rests, the V itself slowly lights up. On a first visit that goes on for seconds (passBy in Loader.tsx),
+   with freezes that would show in anything that moves. */
+.mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(204, 194, 245, 0.5);
+  opacity: 0;
+}
+
+:global(.intro) .mark::after {
+  opacity: 1;
+  transition: opacity 4s ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Across, then a rest. <Loader /> ends it after a crossing, so it knows about the 48%. */
+@keyframes light {
+  from {
+    transform: translateX(-60%);
+  }
+
+  48%,
+  to {
+    transform: translateX(60%);
+  }
+}
+
+/* Ready: the V goes out, a beat of navy, then the scene comes up. The opening starts --lead in (globals.css). */
+:global(.intro:not(.loading)) .mark {
+  animation: leave 0.4s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+:global(.intro:not(.loading)) .loader {
+  pointer-events: none;
+  animation: leave 0.9s 0.45s cubic-bezier(0.35, 0, 0.5, 1) forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

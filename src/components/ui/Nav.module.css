@@ -14,13 +14,13 @@
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 0.3s,
-    border-color 0.3s,
-    backdrop-filter 0.3s;
+    border-color 0.3s;
 }
 
 .nav:global(.nav-solid) {
   background-color: rgba(12, 13, 27, 0.86);
   border-bottom-color: rgba(204, 194, 245, 0.12);
+  /* At once: the first time, each size of blur on the way there would freeze the page for a moment */
   backdrop-filter: blur(16px);
 }
 
@@ -252,9 +252,9 @@
   gap: 10px;
 }
 
-/* Opening, on load (the rest of the intro is in the hero) */
+/* Opening, as the loading screen clears (the rest of the intro is in the hero) */
 :global(.intro) .nav {
-  animation: rise 0.9s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: rise 0.9s calc(var(--lead) + 1.2s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 @keyframes rise {

@@ -141,22 +141,33 @@ export default function Motion() {
       },
       { rootMargin: '0px 0px -8% 0px' },
     );
-    const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
-    const screen = window.innerHeight;
-    reveals.forEach((el) => {
-      const box = el.getBoundingClientRect();
-      // Already on screen (a section link, a reload): the reader is looking at it as the server painted it.
-      // Hiding it now only to fade it back in would be a flash, so it is no longer a reveal.
-      if (box.bottom > 0 && box.top < screen) el.removeAttribute('data-reveal');
-      else io.observe(el);
+    const hide = () => {
+      const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+      const screen = window.innerHeight;
+      reveals.forEach((el) => {
+        const box = el.getBoundingClientRect();
+        // Already on screen (a section link, a reload): the reader is looking at it as the server painted it.
+        // Hiding it now only to fade it back in would be a flash, so it is no longer a reveal.
+        if (box.bottom > 0 && box.top < screen) el.removeAttribute('data-reveal');
+        else io.observe(el);
+      });
+      if (reveals.length) root.classList.add('reveal-ready'); // nothing to reveal on other pages
+    };
+    // Not behind the loading screen: there the whole page goes by to be drawn (Loader.tsx), unseen by the reader
+    const opened = new MutationObserver(() => {
+      if (root.classList.contains('loading')) return;
+      opened.disconnect();
+      hide();
     });
-    if (reveals.length) root.classList.add('reveal-ready'); // nothing to reveal on other pages
+    if (root.classList.contains('loading')) opened.observe(root, { attributeFilter: ['class'] });
+    else hide();
 
     return () => {
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
       window.removeEventListener('pointermove', point);
       io.disconnect();
+      opened.disconnect();
       cancelAnimationFrame(raf);
       root.classList.remove('reveal-ready');
       nav?.classList.remove('nav-hide', 'nav-solid');

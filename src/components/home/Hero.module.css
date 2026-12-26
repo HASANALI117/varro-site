@@ -384,24 +384,37 @@
   }
 }
 
-/* Opening, on load: zoom out of the scene into the V, light its edges, bring in the bar.
+/* Opening, as the loading screen clears: zoom out of the scene into the V, light its edges, bring in the bar.
    The nav's part of the intro is in Nav.module.css. */
 :global(.intro) .v-zoom {
-  animation: v-open 1.7s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+  animation: v-open 1.7s var(--lead) cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
 }
 
 :global(.intro) .dusk,
 :global(.intro) .fore {
-  animation: dusk-in 1.9s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+  animation: dusk-in 1.9s var(--lead) cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
 }
 
 :global(.intro) .v-wipe {
-  animation: v-wipe 2.2s 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  animation: v-wipe 2.2s calc(var(--lead) + 0.9s) cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
 }
 
 :global(.intro) .hero-bar,
 :global(.intro) .scroll-cue {
-  animation: rise 0.9s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: rise 0.9s calc(var(--lead) + 1.2s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* The loading screen comes up first, on its own: the scene takes far longer to draw, so it isn't there until
+   <Loader /> adds .intro */
+:global(.loading:not(.intro)) .hero {
+  visibility: hidden;
+}
+
+/* From then until the loading screen goes, the opening waits on its first frame (globals.css), but the V waits at
+   its normal size. Held at its first frame, seven times that, the browser would draw it that big, and the zoom out
+   would stutter. */
+:global(.loading) .v-zoom {
+  animation: none;
 }
 
 @keyframes v-open {

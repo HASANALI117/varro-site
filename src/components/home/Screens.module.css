@@ -103,9 +103,21 @@
 .screen {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: inherit; /* the picture follows the device's round corners */
+  clip: rect(auto, auto, auto, auto); /* to its box: unlike overflow: hidden, not to the round corners */
+  border-radius: inherit;
   container-type: size;
+}
+
+/* The device's round corners: the frame's colour, drawn over the picture. Clipping the picture to them looks the same,
+   but the first time, the browser then has to build a second set of programs for all that is drawn in it, right as the
+   device shrinks: a freeze of a quarter of a second. */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: 0 0 0 10cqw #05060d;
 }
 
 /* Landscape line-up: the TV at the back, the laptop over its bottom left corner and the phone over its bottom right.

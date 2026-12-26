@@ -1,6 +1,8 @@
 /* The Varro app mock-up inside each device, after the big streaming apps, sized from its screen (a size container).
    Each device sets 1em; no blurs or soft shadows in here, as the opening device is redrawn on every frame it shrinks.
-   Hairlines are inset shadows: a border would round up to a whole pixel before the zoom. */
+   Hairlines are inset shadows: a border would round up to a whole pixel before the zoom. The background is a hair short
+   of opaque: on an opaque one, browsers give still text coloured edges and moving text grey ones, so all of it would
+   change, and be drawn in a new way, as the device starts to move. */
 .ui {
   position: absolute;
   inset: 0;
@@ -8,7 +10,8 @@
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 80% 0%, rgba(121, 84, 199, 0.4), rgba(12, 13, 27, 0) 70%), var(--ink);
+    radial-gradient(ellipse 70% 55% at 80% 0%, rgba(121, 84, 199, 0.4), rgba(12, 13, 27, 0) 70%),
+    rgba(12, 13, 27, 0.997);
   line-height: 1.2;
 }
 

@@ -41,6 +41,22 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+/* While the loading screen is up (Loader.tsx), the page stays put and its opening waits on the first frame */
+html.loading {
+  overflow: hidden;
+}
+
+html.loading [data-nav],
+html.loading main *,
+html.loading main *::before,
+html.loading main *::after {
+  animation-play-state: paused !important;
+}
+
+html.intro {
+  --lead: 0.75s; /* from the loading screen letting go to the opening starting, as the scene comes up */
+}
+
 /* Section links scroll smoothly, but only once the page has loaded (the head script adds .ready): before that,
    the browser would slide towards a section link in the address while the page is still settling */
 @media (prefers-reduced-motion: no-preference) {

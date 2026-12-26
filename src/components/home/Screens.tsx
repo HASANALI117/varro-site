@@ -6,7 +6,7 @@ const DEVICES = ['tv', 'laptop', 'phone'] as const;
 /** Every screen: the TV fills the view, then shrinks into a line-up as the others slide in. */
 export default function Screens() {
   return (
-    <section className={`${styles.screens} bleed`} data-scene aria-labelledby="screensTitle">
+    <section className={`${styles.screens} bleed`} data-scene data-redrawn aria-labelledby="screensTitle">
       <div className={styles['screens-stage']}>
         <div className={styles['screens-copy']}>
           <h2 id="screensTitle">Plays on everything</h2>
